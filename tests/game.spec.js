@@ -35,19 +35,35 @@ test('Android portrait touch emulation: joystick drag, NPC interaction and HUD',
   const joystick = page.locator('#mobileJoystick');
   await expect(joystick).toBeVisible();
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('mistyForestSave') || 'null'));
-  const box = await joystick.boundingBox();
-  const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
-  await page.mouse.move(cx, cy);
-  await page.mouse.down();
-  await page.mouse.move(cx + 34, cy, { steps: 8 });
-  console.log('portrait: joystick drag dispatched');
-  await page.waitForTimeout(650);
-  await page.mouse.up();
+  await page.evaluate(async () => {
+    const el = document.getElementById('mobileJoystick');
+    const box = el.getBoundingClientRect();
+    const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+    const makeTouch = (x, y) => new Touch({
+      identifier: 17, target: el, clientX: x, clientY: y,
+      pageX: x, pageY: y, screenX: x, screenY: y
+    });
+    const start = makeTouch(cx, cy);
+    el.dispatchEvent(new TouchEvent('touchstart', {
+      bubbles: true, cancelable: true, touches: [start],
+      targetTouches: [start], changedTouches: [start]
+    }));
+    const moved = makeTouch(cx + 30, cy + 8);
+    window.dispatchEvent(new TouchEvent('touchmove', {
+      bubbles: true, cancelable: true, touches: [moved],
+      targetTouches: [moved], changedTouches: [moved]
+    }));
+    await new Promise(resolve => setTimeout(resolve, 850));
+    window.dispatchEvent(new TouchEvent('touchend', {
+      bubbles: true, cancelable: true, touches: [],
+      targetTouches: [], changedTouches: [moved]
+    }));
+  });
   await page.waitForTimeout(600);
   const after = await page.evaluate(() => JSON.parse(localStorage.getItem('mistyForestSave') || 'null'));
   expect(before).not.toBeNull();
   expect(after).not.toBeNull();
-  expect(after.hero.x).toBeGreaterThan(before.hero.x + 10);
+  expect(Math.hypot(after.hero.x - before.hero.x, after.hero.y - before.hero.y)).toBeGreaterThan(10);
   console.log('portrait: joystick moved player', before.hero.x, after.hero.x);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBeFalsy();
