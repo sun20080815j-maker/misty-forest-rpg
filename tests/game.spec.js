@@ -44,9 +44,13 @@ test('Android portrait touch emulation: joystick drag, NPC interaction and HUD',
       pointerType: 'touch', isPrimary: true, clientX: x, clientY: y
     });
     el.dispatchEvent(pointer('pointerdown', cx, cy));
+    const afterDown = { active: joystickPointer, vector: { ...joystickVector }, hero: { x: hero.x, y: hero.y } };
     window.dispatchEvent(pointer('pointermove', cx + 30, cy + 8));
+    const afterMove = { active: joystickPointer, vector: { ...joystickVector }, hero: { x: hero.x, y: hero.y } };
     await new Promise(resolve => setTimeout(resolve, 850));
+    const afterWait = { active: joystickPointer, vector: { ...joystickVector }, current: { ...joystickCurrent }, hero: { x: hero.x, y: hero.y } };
     window.dispatchEvent(pointer('pointerup', cx + 30, cy + 8));
+    console.log('pointer diagnostics', afterDown, afterMove, afterWait);
   });
   await page.waitForTimeout(600);
   const after = await page.evaluate(() => JSON.parse(localStorage.getItem('mistyForestSave') || 'null'));
