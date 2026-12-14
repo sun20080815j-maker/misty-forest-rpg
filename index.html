@@ -467,7 +467,7 @@ function tryRegionEncounter(){
  for(const m of list){const dist=Math.hypot(hero.x-m.x,hero.y-m.y);if(dist<25&&daySteps-(Number.isFinite(m.lastEncounter)?m.lastEncounter:-999)<55)continue;if(dist<25){m.lastEncounter=daySteps;const tier=hero.region==='lake'?1:hero.region==='ruins'?2:3;
  const hp=Math.round((tier===1?30:tier===2?39:45)+(tier===1?6:tier===2?7:8)*hero.lv);
  const atk=Math.round((tier===1?6:tier===2?8:9)+(tier===1?1.5:tier===2?1.8:2)*hero.lv);
- enemy={name:m.name,hp,max:hp,atk,regional:true,regionTier:tier,rewardXp:14+hero.lv*3,boss:false,elite:false,turns:0};skillCooldown=0;updateEnemyDisplay();updateCombatButtons();log('你惊动了'+m.name+'！它从区域深处逼近。');return}}
+ enemy={name:m.name,hp,max:hp,atk,regional:true,regionTier:tier,rewardXp:14+hero.lv*3+tier*2,boss:false,elite:false,turns:0};skillCooldown=0;updateEnemyDisplay();updateCombatButtons();log('你惊动了'+m.name+'！它从区域深处逼近。');return}}
 }
 function draw(){
 fitWorldCanvas();
@@ -569,6 +569,12 @@ r(485,139,3,9,'#8c72a0');r(499,139,3,9,'#8c72a0');r(490,146,9,2,'#d2b17b');r(493
 /* 人物精细像素补绘：精灵叶片发饰、披肩缝线与魔女帽纹、袖口、宝石 */
 r(137,130,3,2,'#f0e5b8');r(153,130,3,2,'#e5f3c8');r(141,145,2,3,'#d9f2c6');r(150,146,2,3,'#d9f2c6');r(139,151,3,2,'#d9e9b5');r(150,151,3,2,'#d9e9b5');
 r(486,116,4,2,'#a58cba');r(499,116,4,2,'#a58cba');r(487,123,3,2,'#d5c0e7');r(499,123,3,2,'#d5c0e7');r(485,145,3,3,'#a18bb4');r(500,145,3,3,'#a18bb4');r(491,147,2,2,'#f2d995');r(497,147,2,2,'#f2d995');
+/* 精灵披肩的叶脉、裙摆层次与魔女法袍的星纹 */
+r(135,145,3,4,'#4d8061');r(155,145,3,4,'#4d8061');r(138,153,4,2,'#3d6e55');r(150,153,4,2,'#3d6e55');
+r(142,146,2,3,'#eff6c9');r(148,146,2,3,'#eff6c9');r(145,151,2,4,'#c5e7b6');
+r(486,151,4,3,'#514363');r(500,151,4,3,'#514363');r(489,154,3,2,'#79628e');r(498,154,3,2,'#79628e');
+r(492,119,2,2,'#f2d995');r(495,116,2,2,'#d7c2ed');r(490,125,2,2,'#f5e6c6');r(499,125,2,2,'#f5e6c6');
+r(488,141,2,3,'#d5c0e7');r(501,141,2,3,'#d5c0e7');r(494,143,3,2,'#e6d8f3');
 /* 微小的精灵萤火与魔女法杖星点 */
 r(128,132,2,2,'#fff0a0');r(159,145,2,2,'#e6f5bd');r(478,130,2,2,'#e8d9ff');r(507,119,2,2,'#f4df9b');
 if(npcBlinkErin){r(143,138,4,2,'#efc99e');r(148,138,4,2,'#efc99e')}
