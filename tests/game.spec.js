@@ -27,7 +27,8 @@ test('Android portrait touch emulation: joystick drag, NPC interaction and HUD',
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('http://127.0.0.1:4173');
-  await page.locator('#begin').click({ force: true });
+  await page.evaluate(() => document.querySelector('#begin').click());
+  console.log('portrait: begin clicked; game hidden?', await page.locator('#game').evaluate(el => el.classList.contains('hidden')), 'page errors:', errors);
   await expect(page.locator('#game')).toBeVisible();
   await page.evaluate(() => saveGame(true));
   console.log('portrait: game started and initial save created');
