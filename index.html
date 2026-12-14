@@ -140,6 +140,42 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
  body{padding:0!important}
 }
 
+
+/* Landscape character-creation screen: art on the left, compact form on the right */
+@media (orientation:landscape) and (pointer:coarse){
+ body{width:100vw;height:100dvh;min-height:0;overflow:hidden;padding:0!important;background:#0b1714}
+ #app{width:100vw;max-width:none;height:100dvh;margin:0;padding:0;overflow:hidden}
+ #app>header.top{display:none!important}
+ #start:not(.hidden){
+  position:fixed;inset:0;z-index:5;
+  width:100vw;height:100dvh;max-width:none;max-height:none;
+  margin:0;padding:18px 4vw 18px 56vw;
+  border:0;border-radius:0;box-shadow:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;text-align:center;overflow-y:auto;
+  background:linear-gradient(90deg,#0b171400 0%,#0b171455 43%,#0b1714f5 57%,#0b1714 100%);
+ }
+ #titleScene{
+  position:absolute;z-index:-1;left:0;top:0;
+  width:58vw;height:100dvh;max-width:none;max-height:none;
+  margin:0;border:0;border-radius:0;object-fit:cover;
+ }
+ #start h1{font-size:clamp(25px,5vh,42px);margin:2px 0;color:#efd28d}
+ #start>p{max-width:360px;margin:2px 0 8px;font-size:clamp(11px,2.2vh,15px);line-height:1.55}
+ #start h2{font-size:clamp(15px,3vh,21px);margin:4px 0}
+ #start>label{margin:3px 0;font-size:13px}
+ #start .row{justify-content:center!important;gap:12px;margin:2px 0}
+ #start .row label{margin:3px 0;font-size:13px}
+ #start input[type="text"],#start input:not([type]){max-width:36vw}
+ #start button{padding:9px 16px;font-size:14px}
+ #start .primary{min-width:132px}
+}
+/* Keep the actual play screen fitted to landscape viewport */
+@media (orientation:landscape) and (pointer:coarse){
+ #game:not(.hidden){position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden}
+ #game>.layout{top:0}
+}
+
 </style></head><body><div id="app">
 <header class="top"><div class="brand">✦ 雾隐森林 <span class="muted">/ 遗失的星火</span></div><div class="row"><select id="musicTrack" aria-label="选择背景音乐"><option value="oath">迷雾中的誓言</option><option value="fire">星火反击</option><option value="epic">星火反击·史诗交响</option></select><button id="sound">♫ 音乐：关闭</button></div></header>
 <section id="start" class="panel"><canvas id="titleScene" width="480" height="180" aria-label="像素风森林营地"></canvas><h1>雾隐森林</h1><p class="muted">古老的森林正在苏醒。星火熄灭之后，你听见了远方的呼唤。</p>
