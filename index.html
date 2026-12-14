@@ -156,11 +156,24 @@ if(hero?.gender==='女'){r(px-9,py-18,3,9,'#a16c55');r(px+6,py-18,3,9,'#a16c55')
 if(hero?.job==='游侠'){r(px-10,py-7,4,8,'#315c49');r(px+7,py-7,4,8,'#315c49');r(px+5,py-3,5,5,'#b8a16c')}
 else if(hero?.job==='魔法师'){r(px-10,py-8,4,10,'#514579');r(px+7,py-8,4,10,'#514579');r(px-2,py-4,4,4,'#b9e7ed')}
 else{r(px-10,py-7,4,8,'#9b7950');r(px+7,py-7,4,8,'#9b7950');r(px-2,py-4,4,3,'#c7a66a')}
-const facing=hero?.facing||'down',weaponSide=facing==='left'?-1:1;
-if(facing==='up'||facing==='down'){const wy=facing==='up'?-1:1;if(hero?.job==='剑士'){r(px-2,py+wy*10-2,4,16,'#d9d2bd');r(px-1,py+wy*18-2,2,5,'#e9e3cf');r(px-5,py+wy*8-1,10,3,'#bd9a5b')}else if(hero?.job==='游侠'){r(px-2,py+wy*10-2,4,17,'#9c7548');r(px-5,py+wy*17-2,10,4,'#d8c49a')}else{r(px-2,py+wy*10-2,4,16,'#8a6b49');r(px-5,py+wy*17-3,10,7,'#a7e6ec');r(px-1,py+wy*21-2,3,3,'#fff3b0')}}
-else if(hero?.job==='剑士'){r(px+weaponSide*9-1,py-12,3,17,'#d9d2bd');r(px+weaponSide*10-1,py-17,2,6,'#e9e3cf');r(px+weaponSide*7-1,py-1,7,2,'#bd9a5b')}
-else if(hero?.job==='游侠'){r(px+weaponSide*8-1,py-13,3,20,'#9c7548');r(px+weaponSide*7-1,py-17,5,5,'#d8c49a')}
-else{r(px+weaponSide*10-1,py-12,3,18,'#8a6b49');r(px+weaponSide*8-1,py-18,7,7,'#a7e6ec');r(px+weaponSide*10-1,py-20,3,3,'#fff3b0')}
+const facing=hero?.facing||'down',weaponSide=facing==='left'?-1:1,vertical=facing==='up'||facing==='down',wy=facing==='up'?-1:1;
+if(craftedWeapon){
+ if(hero?.job==='剑士'){
+  if(vertical){r(px-3,py+wy*11-3,6,21,'#8c9da0');r(px-2,py+wy*12-3,3,18,'#e3e8dc');r(px-1,py+wy*30-2,2,3,'#f4d987');r(px-6,py+wy*9-1,12,4,'#c89c55');r(px-2,py+wy*6-1,4,5,'#76513b')}
+  else{r(px+weaponSide*10-2,py-14,5,23,'#8c9da0');r(px+weaponSide*10-1,py-13,2,19,'#e3e8dc');r(px+weaponSide*10-6,py-4,12,4,'#c89c55');r(px+weaponSide*6,py-2,5,4,'#76513b')}
+ }else if(hero?.job==='游侠'){
+  if(vertical){r(px-7,py+wy*8,3,20,'#8c6039');r(px-6,py+wy*8,2,3,'#c99758');r(px+4,py+wy*8,3,20,'#8c6039');r(px+4,py+wy*8,2,3,'#c99758');r(px-5,py+wy*9,10,2,'#ead9b1');r(px-1,py+wy*15,2,9,'#d6c49a')}
+  else{r(px+weaponSide*8,py-14,3,21,'#8c6039');r(px+weaponSide*8,py-14,2,3,'#c99758');r(px+weaponSide*8,py+5,3,5,'#8c6039');r(px+weaponSide*8,py-13,2,18,'#ead9b1');r(px+weaponSide*12,py-5,3,3,'#d6c49a')}
+ }else{
+  if(vertical){r(px-2,py+wy*10,4,22,'#765239');r(px-5,py+wy*18,10,3,'#b78b55');r(px-4,py+wy*21,8,7,'#78d9e5');r(px-2,py+wy*24,4,4,'#e7ffff');r(px-1,py+wy*27,2,2,'#fff1a5')}
+  else{r(px+weaponSide*10,py-14,4,23,'#765239');r(px+weaponSide*8,py-17,10,3,'#b78b55');r(px+weaponSide*8,py-20,8,7,'#78d9e5');r(px+weaponSide*10,py-19,4,4,'#e7ffff');r(px+weaponSide*13,py-18,2,2,'#fff1a5')}
+ }
+}else{
+ if(vertical){if(hero?.job==='剑士'){r(px-2,py+wy*10-2,4,16,'#d9d2bd');r(px-1,py+wy*18-2,2,5,'#e9e3cf');r(px-5,py+wy*8-1,10,3,'#bd9a5b')}else if(hero?.job==='游侠'){r(px-2,py+wy*10-2,4,17,'#9c7548');r(px-5,py+wy*17-2,10,4,'#d8c49a')}else{r(px-2,py+wy*10-2,4,16,'#8a6b49');r(px-5,py+wy*17-3,10,7,'#a7e6ec');r(px-1,py+wy*21-2,3,3,'#fff3b0')}}
+ else if(hero?.job==='剑士'){r(px+weaponSide*9-1,py-12,3,17,'#d9d2bd');r(px+weaponSide*10-1,py-17,2,6,'#e9e3cf');r(px+weaponSide*7-1,py-1,7,2,'#bd9a5b')}
+ else if(hero?.job==='游侠'){r(px+weaponSide*8-1,py-13,3,20,'#9c7548');r(px+weaponSide*7-1,py-17,5,5,'#d8c49a')}
+ else{r(px+weaponSide*10-1,py-12,3,18,'#8a6b49');r(px+weaponSide*8-1,py-18,7,7,'#a7e6ec');r(px+weaponSide*10-1,py-20,3,3,'#fff3b0')}
+}
  // 星铁强化会逐级改变武器的像素光泽，不影响角色碰撞与攻击判定
  if(weaponLevel>0){
    const vertical=facing==='up'||facing==='down';
