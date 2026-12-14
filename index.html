@@ -452,13 +452,34 @@ npcTag('艾琳',145,128,'#8bd5b4');npcTag('莉薇娅',492,116,'#c7b7d8');
 if(hero&&nearNpc(145,135)){c.beginPath();c.arc(145,112,17,0,Math.PI*2);c.strokeStyle='#b8f3d5';c.lineWidth=2;c.globalAlpha=.8;c.stroke();c.globalAlpha=1}
 if(hero&&nearNpc(492,136)){c.beginPath();c.arc(492,101,17,0,Math.PI*2);c.strokeStyle='#d8baf0';c.lineWidth=2;c.globalAlpha=.8;c.stroke();c.globalAlpha=1}
 if(enemy){
-/* 史莱姆/守卫：椭圆像素轮廓、阴影、高光与分层面部 */
-r(427,195,25,4,'#46613b');r(430,191,19,3,'#587b43');
-r(426,180,4,12,enemy.boss?'#49394f':'#54834c');r(430,172,18,20,enemy.boss?'#57465f':'#6a9f58');r(434,168,12,5,enemy.boss?'#986a83':'#8fc86b');r(438,165,5,4,enemy.boss?'#76516e':'#a8d77b');
-r(431,176,5,3,enemy.boss?'#c68aa0':'#b9e58a');r(443,177,4,2,enemy.boss?'#c68aa0':'#b9e58a');
-r(433,180,3,4,'#263b32');r(444,180,3,4,'#263b32');r(434,181,1,1,'#fff3d6');r(445,181,1,1,'#fff3d6');
-if(enemy.boss){r(428,168,4,7,'#9b6c83');r(448,167,4,8,'#9b6c83');r(437,188,8,2,'#d7a2a0')}else if(enemy.elite){r(426,164,6,4,'#e7bd62');r(446,164,6,4,'#e7bd62');r(435,188,8,3,'#d7bd65');r(430,174,2,2,'#fff0a8');r(447,174,2,2,'#fff0a8')}
-c.fillStyle='#fff';c.font='13px sans-serif';c.fillText((enemy.elite?'✦ 精英·':'')+enemy.name+' '+enemy.hp+'/'+enemy.max,380,155);r(420,159,52,4,'#3c2928');r(420,159,52*Math.max(0,enemy.hp/enemy.max),4,enemy.boss?'#bd6377':enemy.elite?'#e5b85c':'#b9d77b')
+/* 战斗怪物独立动作：每种怪物有自己的轮廓、呼吸与步伐节奏 */
+const et=Date.now()/1000,eb=Math.sin(et*7.5)*2.2,es=1+Math.sin(et*5.5)*.035;
+r(421,196,34,5,'#26372b');
+if(enemy.name.includes('狼')){
+ const l=Math.sin(et*11)*3;
+ r(427,179+eb,26,13,'#514438');r(442,174+eb,13,12,'#625344');r(450,178+eb,10,7,'#75614b');
+ r(444,169+eb,5,8,'#514438');r(454,169+eb,5,8,'#514438');
+ r(452,180+eb,3,3,'#e5c875');r(459,181+eb,2,2,'#e5c875');
+ r(430+l,189+eb,5,12,'#3d332c');r(446-l,189+eb,5,12,'#3d332c');
+ r(424,182+eb,7,4,'#514438');r(420,179+eb,5,3,'#75614b');
+}else if(enemy.name.includes('枯枝')||enemy.name.includes('古树')||enemy.name.includes('树守卫')){
+ const sway=Math.sin(et*3.8)*2;
+ r(433,179+eb,16,22,'#594832');r(436,165+eb,10,18,'#6d8750');r(430,168+eb,7,13,'#476344');r(445,167+eb,8,14,'#476344');
+ r(430+sway,181+eb,6,17,'#765a3d');r(447-sway,180+eb,7,17,'#765a3d');
+ r(431,161+eb,5,11,'#594832');r(448,159+eb,5,13,'#594832');r(436,178+eb,3,4,'#e2c17a');r(444,178+eb,3,4,'#e2c17a');
+ r(435,188+eb,10,3,'#332e27');
+}else{
+ const squash=enemy.boss?1:es;
+ r(427,190,28,5,'#46613b');r(430,185-eb,22,6,'#587b43');
+ r(427,174-eb,26,16*squash,enemy.boss?'#57465f':'#6a9f58');
+ r(433,168-eb,15,8,enemy.boss?'#986a83':'#8fc86b');r(438,165-eb,6,5,enemy.boss?'#76516e':'#a8d77b');
+ r(432,177-eb,6,4,enemy.boss?'#c68aa0':'#b9e58a');r(445,177-eb,5,4,enemy.boss?'#c68aa0':'#b9e58a');
+ r(434,180-eb,3,4,'#263b32');r(445,180-eb,3,4,'#263b32');r(435,181-eb,1,1,'#fff3d6');r(446,181-eb,1,1,'#fff3d6');
+ if(enemy.boss){r(428,168-eb,4,7,'#9b6c83');r(450,167-eb,4,8,'#9b6c83');r(437,188,8,2,'#d7a2a0')}
+ else if(enemy.elite){r(426,164-eb,6,4,'#e7bd62');r(448,164-eb,6,4,'#e7bd62');r(435,188,8,3,'#d7bd65')}
+}
+c.fillStyle='#fff';c.font='13px sans-serif';c.fillText((enemy.elite?'✦ 精英·':'')+enemy.name+' '+enemy.hp+'/'+enemy.max,380,155);
+r(420,159,52,4,'#3c2928');r(420,159,52*Math.max(0,enemy.hp/enemy.max),4,enemy.boss?'#bd6377':enemy.elite?'#e5b85c':'#b9d77b');
 }
 // 林间旧宝箱：开启后留下空箱，奖励写入本地存档
 if(!chestOpened){r(352,282,38,7,'#5b4632');r(355,269,32,15,'#8b5c35');r(353,265,36,7,'#a8753e');r(356,259,30,7,'#bd8a4e');r(358,257,26,3,'#e0b66a');r(368,269,7,11,'#d8b75f');r(370,270,3,5,'#f3df9b');r(354,282,34,3,'#d3ad66');r(360,262,2,2,'#f7e5a5');r(382,262,2,2,'#f7e5a5')}else{r(352,282,38,7,'#5b4632');r(355,271,32,12,'#684a35');r(368,271,7,3,'#8c754b');r(370,273,3,4,'#4b392c')}
