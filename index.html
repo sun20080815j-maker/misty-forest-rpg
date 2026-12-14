@@ -427,14 +427,14 @@ function drawRegionBackdrop(c,r){
  const cache={lake:[480,178],ruins:[320,226],blight:[320,259]}[region];
  if(cache){r(cache[0]-13,cache[1]+8,28,4,'#252b2a');r(cache[0]-10,cache[1]-3,22,12,regionCacheTaken[region]?'#51483b':'#8b603b');r(cache[0]-11,cache[1]-6,24,5,'#c29a5d');r(cache[0]-2,cache[1]-2,5,7,regionCacheTaken[region]?'#655b4c':'#e7cb7b');if(!regionCacheTaken[region]){r(cache[0]-1,cache[1]-12,3,3,'#fff0a0');r(cache[0]+5,cache[1]-15,2,2,'#d7f1e2')}}
 }
+const regionCreaturesByRegion={
+ lake:[{name:'雾沼水灵',x:205,y:190,lastEncounter:-999},{name:'沉鳞鱼妖',x:555,y:290,lastEncounter:-999}],
+ ruins:[{name:'石像守卫',x:165,y:285,lastEncounter:-999},{name:'裂纹石像',x:470,y:250,lastEncounter:-999}],
+ blight:[{name:'腐根潜伏者',x:170,y:190,lastEncounter:-999},{name:'孢雾怪',x:535,y:180,lastEncounter:-999}]
+};
 function drawRegionCreatures(c,r){
  const region=hero?.region;if(!region||region==='forest')return;
- const lists={
-  lake:[{name:'雾沼水灵',x:205,y:190},{name:'沉鳞鱼妖',x:555,y:290}],
-  ruins:[{name:'石像守卫',x:165,y:285},{name:'裂纹石像',x:470,y:250}],
-  blight:[{name:'腐根潜伏者',x:170,y:190},{name:'孢雾怪',x:535,y:180}]
- };
- const list=lists[region]||[],now=Date.now()/700;
+ const list=regionCreaturesByRegion[region]||[],now=Date.now()/700;
  list.forEach((m,i)=>{const bob=Math.sin(now+i*2)*2,x=m.x+Math.sin(now*.35+i)*5,y=m.y+bob;r(x-12,y+10,25,3,'#1c2427');
   if(region==='lake'){r(x-10,y-5,20,14,'#397f83');r(x-7,y-11,14,8,'#5cb5b0');r(x-4,y-3,3,3,'#172e38');r(x+3,y-3,3,3,'#172e38');r(x-5,y-10,4,2,'#b4ece0');r(x+4,y-12,3,2,'#a8e2d7')}
   else if(region==='ruins'){r(x-10,y-12,20,23,'#777b70');r(x-8,y-20,16,10,'#999985');r(x-6,y-6,4,4,'#e5c47a');r(x+3,y-6,4,4,'#e5c47a');r(x-14,y-1,5,13,'#59665e');r(x+9,y-1,5,13,'#59665e');r(x-6,y+10,5,6,'#4e5952');r(x+2,y+10,5,6,'#4e5952')}
@@ -455,9 +455,8 @@ function collectRegionCache(){
 }
 function tryRegionEncounter(){
  if(!hero||enemy||hero.region==='forest'||insideSecretGrove)return;
- const lists={lake:[{name:'雾沼水灵',x:205,y:190},{name:'沉鳞鱼妖',x:555,y:290}],ruins:[{name:'石像守卫',x:165,y:285},{name:'裂纹石像',x:470,y:250}],blight:[{name:'腐根潜伏者',x:170,y:190},{name:'孢雾怪',x:535,y:180}]};
- const list=lists[hero.region]||[];
- for(const m of list){const dist=Math.hypot(hero.x-m.x,hero.y-m.y);if(dist<25&&daySteps-(m.lastEncounter||-999)<55)continue;if(dist<25){m.lastEncounter=daySteps;const hp=38+hero.lv*8;enemy={name:m.name,hp,max:hp,atk:9+hero.lv*2,boss:false,elite:false,turns:0};skillCooldown=0;updateEnemyDisplay();updateCombatButtons();log('你惊动了'+m.name+'！它从区域深处逼近。');return}}
+ const list=regionCreaturesByRegion[hero.region]||[];
+ for(const m of list){const dist=Math.hypot(hero.x-m.x,hero.y-m.y);if(dist<25&&daySteps-(Number.isFinite(m.lastEncounter)?m.lastEncounter:-999)<55)continue;if(dist<25){m.lastEncounter=daySteps;const hp=38+hero.lv*8;enemy={name:m.name,hp,max:hp,atk:9+hero.lv*2,boss:false,elite:false,turns:0};skillCooldown=0;updateEnemyDisplay();updateCombatButtons();log('你惊动了'+m.name+'！它从区域深处逼近。');return}}
 }
 function draw(){
 fitWorldCanvas();
