@@ -15,7 +15,7 @@ test('desktop Chromium: create character, move and save', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('Android-sized touch emulation: joystick moves character and combat controls fit', async ({ browser }) => {
+test('Android portrait touch emulation: joystick drag, NPC interaction and HUD', async ({ browser }) => {
   const context = await browser.newContext({
     viewport: { width: 393, height: 873 },
     deviceScaleFactor: 2.75,
@@ -30,15 +30,58 @@ test('Android-sized touch emulation: joystick moves character and combat control
   await expect(page.locator('#game')).toBeVisible();
   const joystick = page.locator('#mobileJoystick');
   await expect(joystick).toBeVisible();
-  await expect(page.locator('#attack')).toBeVisible();
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('mistyForestSave') || 'null'));
   const box = await joystick.boundingBox();
-  await page.touchscreen.tap(box.x + box.width / 2 + 30, box.y + box.height / 2);
-  await page.waitForTimeout(450);
+  const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  await page.mouse.move(cx, cy);
+  await page.mouse.down();
+  await page.mouse.move(cx + 34, cy, { steps: 8 });
+  await page.waitForTimeout(650);
+  await page.mouse.up();
+  await page.waitForTimeout(600);
   const after = await page.evaluate(() => JSON.parse(localStorage.getItem('mistyForestSave') || 'null'));
+  expect(before).not.toBeNull();
   expect(after).not.toBeNull();
-  expect(errors).toEqual([]);
+  expect(after.hero.x).toBeGreaterThan(before.hero.x + 10);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBeFalsy();
+
+  // Put the avatar beside the elf to deterministically exercise the touch button.
+  await page.evaluate(() => { hero.x = 145; hero.y = 135; draw(); });
+  const talk = page.locator('#npcInteract');
+  await expect(talk).toBeVisible();
+  await expect(talk).toBeEnabled();
+  await talk.tap();
+  await expect(page.locator('#npcDialog')).toBeVisible();
+  await expect(page.locator('#npcDialogName')).toContainText('艾琳');
+  expect(errors).toEqual([]);
+  await context.close();
+});
+
+test('Android landscape emulation: game fills viewport and touch controls stay on screen', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 873, height: 393 },
+    deviceScaleFactor: 2.75,
+    isMobile: true,
+    hasTouch: true
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('http://127.0.0.1:4173');
+  await page.locator('#begin').tap();
+  await expect(page.locator('#game')).toBeVisible();
+  await expect(page.locator('#mobileJoystick')).toBeVisible();
+  await expect(page.locator('#attack')).toBeVisible();
+  const layout = await page.locator('.layout').evaluate(el => getComputedStyle(el).gridTemplateColumns);
+  expect(layout).not.toBe('none');
+  const controls = await Promise.all(['#mobileJoystick', '#attack', '#skill', '#potion'].map(async selector => {
+    const b = await page.locator(selector).boundingBox();
+    return { selector, inside: !!b && b.x >= 0 && b.y >= 0 && b.x + b.width <= 873 && b.y + b.height <= 393 };
+  }));
+  expect(controls.every(item => item.inside), JSON.stringify(controls)).toBeTruthy();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBeFalsy();
+  expect(errors).toEqual([]);
   await context.close();
 });
