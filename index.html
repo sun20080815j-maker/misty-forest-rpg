@@ -181,9 +181,18 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
 
 /* Robust touch joystick hit-area and drag feedback */
 @media (orientation:landscape){#mobileJoystick{touch-action:none!important;pointer-events:auto!important;z-index:60!important;isolation:isolate}#mobileJoystick .joy-base{pointer-events:none}#mobileJoystick .joy-knob{pointer-events:none;will-change:transform}#mobileJoystick.is-active .joy-base{border-color:#f0d58c;box-shadow:0 0 0 3px #f0d58c44,0 4px 18px #0009}}
+
+/* Higher-density pixel canvas rendering on mobile */
+@media (orientation:landscape){
+ #titleScene{width:58vw;height:100dvh;max-width:none;max-height:none;object-fit:cover;image-rendering:pixelated}
+ #mobileJoystick{width:clamp(116px,19vh,150px)!important;height:clamp(116px,19vh,150px)!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important;z-index:80!important}
+ #mobileJoystick .joy-base{inset:-8px!important}
+ #mobileJoystick .joy-knob{width:46%!important;height:46%!important;left:27%!important;top:27%!important}
+ #world{image-rendering:pixelated;backface-visibility:hidden}
+}
 </style></head><body><div id="app">
 <header class="top"><div class="brand">✦ 雾隐森林 <span class="muted">/ 遗失的星火</span></div><div class="row"><select id="musicTrack" aria-label="选择背景音乐"><option value="oath">迷雾中的誓言</option><option value="fire">星火反击</option><option value="epic">星火反击·史诗交响</option></select><button id="sound">♫ 音乐：关闭</button></div></header>
-<section id="start" class="panel"><canvas id="titleScene" width="480" height="180" aria-label="像素风森林营地"></canvas><h1>雾隐森林</h1><p class="muted">古老的森林正在苏醒。星火熄灭之后，你听见了远方的呼唤。</p>
+<section id="start" class="panel"><canvas id="titleScene" width="960" height="720" aria-label="像素风森林营地"></canvas><h1>雾隐森林</h1><p class="muted">古老的森林正在苏醒。星火熄灭之后，你听见了远方的呼唤。</p>
 <h2>创建冒险者</h2><label>名字 <input id="heroName" maxlength="12" value="旅人" style="padding:9px;background:#20332e;color:white;border:1px solid #789486;border-radius:8px;width:130px"></label>
 <div class="row" style="justify-content:center"><label><input type="radio" name="gender" value="女" checked> 女</label><label><input type="radio" name="gender" value="男"> 男</label></div>
 <div class="row" style="justify-content:center"><label>职业 <select id="job"><option>剑士</option><option>游侠</option><option>魔法师</option></select></label></div>
@@ -236,19 +245,53 @@ let monsterKills={'苔藓史莱姆':0,'迷途狼':0,'枯枝妖':0,'腐化古树�
 let seedQuest={active:false,seeds:0,complete:false};let witchBlessing=false;let witchQuest={active:false,herbs:0,complete:false};
 const gatherSpots=[{x:220,y:286,type:'seed',label:'萤光种子',taken:false},{x:350,y:300,type:'seed',label:'萤光种子',taken:false},{x:382,y:92,type:'seed',label:'萤光种子',taken:false},{x:230,y:92,type:'herb',label:'月光草',taken:false},{x:350,y:265,type:'herb',label:'月光草',taken:false}];
 function drawTitleScene(){
- const c=$('titleScene').getContext('2d');c.imageSmoothingEnabled=false;
+ const canvas=$('titleScene'),c=canvas.getContext('2d');
+ canvas.width=960;canvas.height=720;c.setTransform(2,0,0,2,0,0);c.imageSmoothingEnabled=false;
  const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
- r(0,0,480,180,'#8eb36b');r(0,0,480,72,'#6e9662');r(0,72,480,108,'#83a65c');r(0,104,480,76,'#a7a66b');r(0,125,480,55,'#b5a06a');
- r(345,20,34,34,'#e8d69a');r(353,15,34,34,'#6e9662');
- for(let i=0;i<9;i++){const x=i*61-8;r(x,62,13,42,'#654a35');r(x-16,36,45,37,'#315d3d');r(x-9,23,38,30,'#47794a');r(x,28,12,8,'#719b53')}
- r(0,142,480,8,'#6f8e4d');r(36,147,22,5,'#d4bd83');r(72,157,18,4,'#d4bd83');r(405,149,24,5,'#d4bd83');
- r(340,83,75,46,'#80583c');r(330,75,94,12,'#594b43');r(346,67,62,12,'#6d5948');r(356,98,17,31,'#4b382d');r(383,94,19,16,'#e6c879');
- r(202,143,35,5,'#704a31');r(211,132,5,17,'#704a31');r(222,132,5,17,'#704a31');r(214,119,12,15,'#e7a34e');r(218,111,6,12,'#f5d77b');r(210,126,5,8,'#d76e43');
- r(144,114,16,8,'#49352f');r(146,121,12,10,'#efc49a');r(144,131,16,16,'#416e65');r(146,146,5,10,'#514536');r(154,146,5,10,'#514536');r(162,132,3,20,'#d8d1bc');
- r(279,142,25,11,'#548e55');r(284,135,15,9,'#83bb68');r(285,139,3,3,'#24392c');r(296,139,3,3,'#24392c');
- for(let i=0;i<22;i++){const x=(i*43+13)%470,y=95+(i*29)%77;r(x,y,3,4,i%2?'#476d3e':'#d6ca86')}
- for(let i=0;i<8;i++){const x=i*67+18;r(x,52+(i%3)*7,2,2,'#f3e5a9')}
+ // 天空、远山与晨雾
+ r(0,0,480,360,'#263d38');r(0,0,480,145,'#344f48');r(0,110,480,115,'#55734f');
+ r(0,90,480,62,'#71885a');r(0,125,480,78,'#82965e');
+ for(let i=0;i<5;i++){const x=i*112-24;r(x,105,90,25,'#425f49');r(x+18,88,72,28,'#496b4d');r(x+34,77,40,20,'#58784e')}
+ // 林间空地与弯曲小路
+ r(0,198,480,162,'#6f8d50');r(0,236,480,124,'#82985a');
+ r(180,155,125,205,'#a98c5d');r(195,155,92,205,'#c1a36b');
+ r(215,180,55,180,'#d0b47a');r(230,180,25,180,'#dbc38b');
+ // 月亮与远处萤火
+ r(382,24,30,30,'#ead69a');r(392,17,30,30,'#344f48');
+ for(let i=0;i<24;i++){const x=(i*71+17)%470,y=60+(i*43)%245;r(x,y,2,2,i%3?'#f1e6a4':'#c8efbd');}
+ // 林缘树木：不同大小与层次
+ function tree(x,y,s=1){
+  c.save();c.translate(x,y);c.scale(s,s);
+  r(15,34,9,35,'#60452f');r(18,42,3,24,'#9a7045');r(8,60,24,5,'#493e2e');
+  r(0,18,18,26,'#244b35');r(25,16,19,28,'#285238');r(7,5,31,37,'#356744');
+  r(13,0,22,26,'#477d4a');r(3,13,18,24,'#3c7142');r(26,9,17,23,'#3a7042');
+  r(10,8,10,7,'#7ca95a');r(25,4,8,6,'#85b45d');r(30,20,8,6,'#79a653');
+  r(13,23,4,3,'#a3c66b');r(32,15,3,3,'#a3c66b');c.restore();
+ }
+ for(let i=0;i<9;i++){tree(i*61-10,105+(i%3)*12,.85+(i%2)*.2);tree(i*65-22,260+(i%2)*17,.72+(i%3)*.12)}
+ // 小木屋与窗户
+ r(340,142,92,58,'#765238');r(330,132,112,15,'#51463f');r(346,119,80,17,'#655044');
+ r(352,151,68,47,'#9b6944');r(357,157,18,17,'#f0cb78');r(360,160,12,11,'#344d43');
+ r(393,165,19,33,'#4b382d');r(399,173,6,25,'#b58a55');r(420,151,5,47,'#65442f');
+ for(let x=346;x<430;x+=17){r(x,145,10,3,'#c18a52');}
+ // 篝火、石圈和木柴
+ r(87,278,72,9,'#514638');r(96,271,55,7,'#77715c');r(111,266,28,5,'#704a31');
+ r(119,245,8,28,'#e08b43');r(126,238,8,34,'#f3bd58');r(133,248,7,22,'#e66c39');
+ r(123,232,10,13,'#fff0a2');r(109,259,7,10,'#e7b45b');r(141,260,6,9,'#e7b45b');
+ // 冒险者剪影与背包
+ r(224,245,5,22,'#45372e');r(238,245,5,22,'#45372e');r(221,224,25,24,'#b56c3e');
+ r(224,213,18,17,'#eac29a');r(221,209,22,7,'#594336');r(226,216,3,3,'#2d2925');r(236,216,3,3,'#2d2925');
+ r(217,231,6,22,'#d6c9a8');r(245,230,5,20,'#d6c9a8');r(227,267,4,8,'#9a754b');r(237,267,4,8,'#9a754b');
+ // 前景草丛、花朵、石块，增强像素细节
+ for(let i=0;i<42;i++){const x=(i*53+9)%480,y=285+(i*37)%70;r(x,y,5,2,'#496f3e');r(x+2,y-4,3,5,i%2?'#5f8948':'#91ae5b');}
+ for(let i=0;i<18;i++){const x=(i*83+21)%470,y=210+(i*29)%145;r(x,y,5,3,'#b7a477');r(x+1,y-2,2,2,'#e0ca91');}
+ for(let i=0;i<12;i++){const x=(i*47+18)%470,y=230+(i*31)%120;r(x,y,3,4,i%2?'#f0d98d':'#d8a6a9');r(x+1,y-2,1,2,'#f8e7b3');}
+ // 暖色篝火光落在地面
+ r(91,285,65,2,'#c7a76c');r(104,291,45,2,'#b69a63');r(116,300,26,2,'#a98c5d');
+ // 远近雾带
+ r(0,190,480,3,'#a4b58a');r(0,194,480,2,'#8fa67c');r(0,204,480,2,'#b5c49a');
 }
+drawTitleScene();
 const ctx=$('world').getContext('2d');
 function log(s){$('log').innerHTML=s+'<br>'+ $('log').innerHTML}
 const roamingWildlife=[{name:'苔藓史莱姆',x:350,y:310,lastEncounter:-999},{name:'迷途狼',x:475,y:315,lastEncounter:-999},{name:'枯枝妖',x:510,y:170,lastEncounter:-999}];
@@ -530,41 +573,44 @@ function updateJoystickPoint(clientX,clientY){
  if(!joystick||!joystickKnob)return;
  const box=joystick.getBoundingClientRect(),cx=box.left+box.width/2,cy=box.top+box.height/2;
  let dx=clientX-cx,dy=clientY-cy;
- const max=Math.max(22,Math.min(box.width,box.height)*.34),len=Math.hypot(dx,dy);
+ const max=Math.max(28,Math.min(box.width,box.height)*.39),len=Math.hypot(dx,dy);
  if(len>max){dx=dx/len*max;dy=dy/len*max}
  joystickVector={x:dx/max,y:dy/max};
- joystickKnob.style.transform='translate('+dx+'px,'+dy+'px)';
+ joystickKnob.style.transform='translate3d('+dx+'px,'+dy+'px,0)';
 }
 function startJoystickLoop(){
  if(joystickTimer)clearInterval(joystickTimer);
  joystickTimer=setInterval(()=>{
   const strength=Math.hypot(joystickVector.x,joystickVector.y);
-  if(strength>.12&&hero&&!enemy)move(joystickVector.x*14,joystickVector.y*14);
- },105);
+  if(strength>.10&&hero&&!enemy)move(joystickVector.x*15,joystickVector.y*15);
+ },78);
 }
 if(joystick){
  joystick.style.touchAction='none';
  joystick.addEventListener('contextmenu',e=>e.preventDefault());
  joystick.addEventListener('dragstart',e=>e.preventDefault());
+ // Android 触摸屏优先使用原生 Touch Events，避免浏览器手势与 Pointer Capture 抢占拖动。
+ joystick.addEventListener('touchstart',e=>{
+  if(joystickTouchId!==null)return;
+  e.preventDefault();const t=e.changedTouches[0];joystickTouchId=t.identifier;
+  joystick.classList.add('is-active');updateJoystickPoint(t.clientX,t.clientY);startJoystickLoop();
+ },{passive:false});
+ window.addEventListener('touchmove',e=>{
+  if(joystickTouchId===null)return;
+  for(const t of e.changedTouches)if(t.identifier===joystickTouchId){e.preventDefault();updateJoystickPoint(t.clientX,t.clientY);break}
+ },{passive:false});
+ const endJoystickTouch=e=>{for(const t of e.changedTouches)if(t.identifier===joystickTouchId){resetJoystick();break}};
+ window.addEventListener('touchend',endJoystickTouch);window.addEventListener('touchcancel',endJoystickTouch);
+ // 鼠标/触控笔继续使用 Pointer Events。
  joystick.addEventListener('pointerdown',e=>{
-  if(joystickPointer!==null)return;
+  if(e.pointerType==='touch'||joystickPointer!==null)return;
   e.preventDefault();joystickPointer=e.pointerId;joystick.classList.add('is-active');
   try{joystick.setPointerCapture(e.pointerId)}catch(_){}
   updateJoystickPoint(e.clientX,e.clientY);startJoystickLoop();
  },{passive:false});
- window.addEventListener('pointermove',e=>{
-  if(e.pointerId!==joystickPointer)return;
-  e.preventDefault();updateJoystickPoint(e.clientX,e.clientY);
- },{passive:false});
+ window.addEventListener('pointermove',e=>{if(e.pointerId===joystickPointer){e.preventDefault();updateJoystickPoint(e.clientX,e.clientY)}},{passive:false});
  window.addEventListener('pointerup',e=>{if(e.pointerId===joystickPointer)resetJoystick()});
  window.addEventListener('pointercancel',e=>{if(e.pointerId===joystickPointer)resetJoystick()});
- // Older Android WebViews may dispatch touch events without usable Pointer Events.
- if(!window.PointerEvent){
-  joystick.addEventListener('touchstart',e=>{if(joystickTouchId!==null)return;e.preventDefault();const t=e.changedTouches[0];joystickTouchId=t.identifier;joystick.classList.add('is-active');updateJoystickPoint(t.clientX,t.clientY);startJoystickLoop()},{passive:false});
-  window.addEventListener('touchmove',e=>{if(joystickTouchId===null)return;for(const t of e.changedTouches)if(t.identifier===joystickTouchId){e.preventDefault();updateJoystickPoint(t.clientX,t.clientY)}},{passive:false});
-  const endTouch=e=>{for(const t of e.changedTouches)if(t.identifier===joystickTouchId)resetJoystick()};
-  window.addEventListener('touchend',endTouch);window.addEventListener('touchcancel',endTouch);
- }
 }
 window.addEventListener('blur',resetJoystick);window.addEventListener('pagehide',resetJoystick);
 let moveHoldTimer=null;function stopHeldMove(){if(moveHoldTimer){clearInterval(moveHoldTimer);moveHoldTimer=null}}document.querySelectorAll('[data-move]').forEach(b=>{const v={up:[0,-18],down:[0,18],left:[-18,0],right:[18,0]}[b.dataset.move];b.addEventListener('pointerdown',e=>{e.preventDefault();stopHeldMove();move(...v);moveHoldTimer=setInterval(()=>move(...v),115)});b.addEventListener('contextmenu',e=>e.preventDefault())});document.addEventListener('pointerup',stopHeldMove);document.addEventListener('pointercancel',stopHeldMove);window.addEventListener('blur',stopHeldMove);window.addEventListener('pagehide',()=>{saveGame(true);if(ambienceTimer){clearInterval(ambienceTimer);ambienceTimer=null}});$('continueGame').onclick=loadGame;refreshContinueButton();
