@@ -241,7 +241,7 @@ function updateNearbyHint(){
  $('inspectFigure').textContent=impostorDefeated?'背影已经消失':'调查背影';
  $('inspectEye').disabled=!insideSecretGrove||!impostorDefeated||watcherDefeated||!!enemy||Math.hypot((hero?.x||0)-450,(hero?.y||0)-255)>62;
  $('inspectEye').textContent=watcherDefeated?'眼睛已经闭合':'调查异样的眼睛';
- if(insideSecretGrove){hint.innerHTML=enemy?'<strong>战斗中</strong> · 那个东西正在模仿你的动作。':'<strong>月影秘境</strong> · '+(impostorDefeated?(watcherDefeated?'那只眼睛已经闭合，地面留下几缕干枯触须。':'伪人消失了，但树影里有一枚巨大的眼睛正盯着你。'):'祭坛旁站着一个熟悉的背影……它似乎在等你靠近。')+' 靠近背影后可以调查。';$('place').textContent='月影秘境 · 隐藏区域';$('openChest').disabled=true;return;}
+ if(insideSecretGrove){hint.innerHTML=enemy?'<strong>战斗中</strong> · '+enemy.name+'正在注视着你。':'<strong>月影秘境</strong> · '+(impostorDefeated?(watcherDefeated?'那只眼睛已经闭合，地面留下几缕干枯触须。':'伪人消失了，但树影里有一枚巨大的眼睛正盯着你。靠近后可以调查。'):'祭坛旁站着一个熟悉的背影……它似乎在等你靠近。靠近背影后可以调查。');$('place').textContent='月影秘境 · 隐藏区域';$('openChest').disabled=true;return;}
  $('place').textContent='迷雾林地 · 安全区域';
  $('openChest').disabled=!hero||chestOpened||Math.hypot(hero.x-371,hero.y-276)>54;
  if(!hero){hint.textContent='沿着林间小径探索，靠近人物或发光植物时会出现提示。';return}
