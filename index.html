@@ -236,7 +236,7 @@ function updateNearbyHint(){
  $('secretGate').textContent=insideSecretGrove?'离开月影秘境':'调查古树根';
  $('secretRelic').disabled=!insideSecretGrove||secretRelicTaken||Math.hypot(hero.x-320,hero.y-145)>48;
  $('secretRelic').textContent=secretRelicTaken?'星火祭坛已黯淡':'触碰星火祭坛';
- $('inspectFigure').disabled=!insideSecretGrove||impostorDefeated||!!enemy||Math.hypot(hero?.x||0-320,hero?.y||0-255)>58;
+ $('inspectFigure').disabled=!insideSecretGrove||impostorDefeated||!!enemy||Math.hypot((hero?.x||0)-320,(hero?.y||0)-255)>58;
  $('inspectFigure').textContent=impostorDefeated?'背影已经消失':'调查背影';
  if(insideSecretGrove){hint.innerHTML=enemy?'<strong>战斗中</strong> · 那个东西正在模仿你的动作。':'<strong>月影秘境</strong> · '+(impostorDefeated?'祭坛旁只剩下一张空白面皮。':'祭坛旁站着一个熟悉的背影……它似乎在等你靠近。')+' 靠近背影后可以调查。';$('place').textContent='月影秘境 · 隐藏区域';$('openChest').disabled=true;return;}
  $('place').textContent='迷雾林地 · 安全区域';
