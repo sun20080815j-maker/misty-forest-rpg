@@ -159,7 +159,16 @@ if(facing==='up'||facing==='down'){const wy=facing==='up'?-1:1;if(hero?.job==='�
 else if(hero?.job==='剑士'){r(px+weaponSide*9-1,py-12,3,17,'#d9d2bd');r(px+weaponSide*10-1,py-17,2,6,'#e9e3cf');r(px+weaponSide*7-1,py-1,7,2,'#bd9a5b')}
 else if(hero?.job==='游侠'){r(px+weaponSide*8-1,py-13,3,20,'#9c7548');r(px+weaponSide*7-1,py-17,5,5,'#d8c49a')}
 else{r(px+weaponSide*10-1,py-12,3,18,'#8a6b49');r(px+weaponSide*8-1,py-18,7,7,'#a7e6ec');r(px+weaponSide*10-1,py-20,3,3,'#fff3b0')}
-c.fillStyle='#fff4d8';c.font='12px sans-serif';c.textAlign='center';c.fillText(hero?.name||'',px,py+25);c.textAlign='start';
+ // 星铁强化会逐级改变武器的像素光泽，不影响角色碰撞与攻击判定
+ if(weaponLevel>0){
+   const vertical=facing==='up'||facing==='down';
+   const glowX=vertical?px:px+weaponSide*10;
+   const glowY=vertical?py+(facing==='up'?-17:17):py-17;
+   r(glowX-1,glowY-1,3,3,weaponLevel>=3?'#f6d77a':weaponLevel===2?'#9ce5e8':'#f0e5c5');
+   if(weaponLevel>=2){r(glowX+(vertical?4:0),glowY+(vertical?0:4),2,2,'#8bd8dc');r(glowX+(vertical?-5:0),glowY+(vertical?3:-4),2,2,'#d7f3e9')}
+   if(weaponLevel>=3){r(glowX-4,glowY-4,2,2,'#ffe69a');r(glowX+3,glowY+3,2,2,'#ffe69a');r(glowX-1,glowY-6,2,2,'#fff0b5')}
+ }
+ c.fillStyle='#fff4d8';c.font='12px sans-serif';c.textAlign='center';c.fillText(hero?.name||'',px,py+25);c.textAlign='start';
 const face=hero?.facing||'down';if(face==='up'){r(px-3,py-10,2,2,'#49352f');r(px+2,py-10,2,2,'#49352f')}else if(face==='down'){r(px-3,py-8,2,2,'#49352f');r(px+2,py-8,2,2,'#49352f')}else{r(px+(face==='left'?-5:3),py-9,2,2,'#49352f')}
 const now=performance.now();damageFloats=damageFloats.filter(f=>now-f.start<850);damageFloats.forEach(f=>{const age=(now-f.start)/850;c.globalAlpha=1-age;c.fillStyle=f.critical?'#ffe28a':'#fff0dc';c.font=f.critical?'bold 19px sans-serif':'bold 15px sans-serif';c.textAlign='center';c.shadowColor='#1b1712';c.shadowBlur=5;c.fillText(f.value,f.x,f.y-age*34);c.shadowBlur=0;c.globalAlpha=1});c.textAlign='start';
 updateNearbyHint();
