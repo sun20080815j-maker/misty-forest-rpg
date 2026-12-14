@@ -71,6 +71,7 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
 .task-head h2{margin:0;color:#e8d29b}
 .task-card{background:#21372d;border:1px solid #587462;border-radius:10px;padding:12px;margin:10px 0}
 .task-card h3{font-size:15px;margin:0 0 7px;color:#f1dca7}
+.quest-state{float:right;font-size:10px;font-weight:600;padding:3px 7px;border:1px solid #718879;border-radius:20px;color:#c5d3c5;background:#15251f}.quest-state.active{color:#f1d38c;border-color:#ad9058}.quest-state.done{color:#a8d8a9;border-color:#6c9b70}
 .task-card p{font-size:13px;line-height:1.55;margin:4px 0 10px;color:#e5e8dc}
 .task-card small,.task-foot{font-size:11px;color:#b7c9b8}
 .task-progress{height:7px;background:#101b18;border-radius:8px;overflow:hidden;margin:8px 0}
@@ -225,15 +226,18 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
 <aside><section class="panel"><h2>⚔️ 遭遇战</h2><div id="enemy">森林里暂时没有敌人。</div><div class="row" style="margin-top:10px"><button class="primary" id="attack" disabled>普通攻击</button><button id="skill" disabled>职业技能</button><button id="potion">使用药水 (2)</button></div></section>
 <section class="panel"><h2>✨ 艾琳的委托</h2><div id="questStatus" class="muted">尚未接取任务。与精灵艾琳交谈即可接取。</div><div class="bar"><i id="questBar" style="width:0%;background:#d9bd70"></i></div></section><section class="panel"><h2>🌙 魔女的委托</h2><div id="witchQuestStatus" class="muted">拜访莉薇娅，听听她的新请求。</div><div class="bar"><i id="witchQuestBar" style="width:0%;background:#a98bd0"></i></div></section><section class="panel"><h2>📜 冒险日志</h2><div id="log">你来到了迷雾林地。远处似乎有什么东西在移动……</div></section>
 <section class="panel"><h2>🎒 背包与装备</h2><div id="bag" class="bag-items" aria-label="背包物品"></div><div id="bagDetail" class="bag-detail muted" aria-live="polite">点击背包中的物品，查看它的用途与属性。</div><div class="muted" id="gearInfo" style="margin-top:8px">武器 Lv.0 · 护甲 Lv.0 · 星铁碎片 ×0</div><div class="bag-detail" id="gearStats" style="margin-top:6px">攻击力：— · 伤害减免：—</div><div class="row" style="margin-top:8px;gap:8px"><button id="upgradeWeapon">强化武器（2碎片）</button><button id="upgradeArmor">强化护甲（2碎片）</button></div><div class="row" style="margin-top:8px"><button id="craftPotion">制作生命药水（黏液×2 + 月光草×1）</button><button id="craftWeapon">制作职业武器</button></div><div class="muted" style="font-size:12px;margin-top:6px">击败怪物可获得专属材料。收集材料制作药水与职业武器。</div><div class="bag-detail" style="margin-top:10px"><b>📖 森林怪物图鉴</b><div id="monsterCodex" class="muted" style="margin-top:5px">尚未记录任何怪物。</div></div></section></aside></div></main>
-<div id="taskOverlay" class="task-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="taskTitle"><div class="task-window"><div class="task-head"><h2 id="taskTitle">📜 冒险任务</h2><button id="closeTasks" aria-label="关闭任务">✕</button></div><div class="task-card"><h3>✨ 艾琳的委托 · 萤光种子</h3><p id="taskSeedDetail">尚未接取。与精灵艾琳交谈即可接取。</p><div class="task-progress"><i id="taskSeedProgress"></i></div><small>目标：收集 3 枚萤光种子 · 奖励：经验与药水</small></div><div class="task-card"><h3>🌙 魔女莉薇娅 · 月光草</h3><p id="taskWitchDetail">尚未接取。拜访莉薇娅，听听她的新请求。</p><div class="task-progress purple"><i id="taskWitchProgress"></i></div><small>目标：收集 2 株月光草 · 奖励：经验、生命上限与护符</small></div><div class="task-foot">靠近 NPC 后与他们交谈即可接取委托。完成进度会自动更新。</div></div></div>
+<div id="taskOverlay" class="task-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="taskTitle"><div class="task-window"><div class="task-head"><h2 id="taskTitle">📜 冒险任务</h2><button id="closeTasks" aria-label="关闭任务">✕</button></div><div class="task-card"><h3>✨ 艾琳的委托 · 萤光种子 <span class="quest-state" id="taskSeedState">未接取</span></h3><p id="taskSeedDetail">尚未接取。与精灵艾琳交谈即可接取。</p><div class="task-progress"><i id="taskSeedProgress"></i></div><small>目标：收集 3 枚萤光种子 · 奖励：经验与药水</small></div><div class="task-card"><h3>🌙 魔女莉薇娅 · 月光草 <span class="quest-state" id="taskWitchState">未接取</span></h3><p id="taskWitchDetail">尚未接取。拜访莉薇娅，听听她的新请求。</p><div class="task-progress purple"><i id="taskWitchProgress"></i></div><small>目标：收集 2 株月光草 · 奖励：经验、生命上限与护符</small></div><div class="task-foot">靠近 NPC 后与他们交谈即可接取委托。完成进度会自动更新。</div></div></div>
 <div id="rotateNotice" class="rotate-notice"><div class="rotate-phone">↻</div><b>请将手机横过来</b><span id="rotateHelp">横屏体验雾隐森林</span><button id="rotateStart" class="primary" type="button">进入横屏游戏</button></div>
 </div><script>
 const $=id=>document.getElementById(id);
 const taskOverlay=$('taskOverlay');
 function refreshTaskWindow(){
  const seed=$('taskSeedDetail'),witch=$('taskWitchDetail');
- seed.textContent=seedQuest.complete?'已完成！萤光种子已全部交给艾琳。':seedQuest.active?'进行中：萤光种子 '+seedQuest.seeds+'/3。还需要 '+(3-seedQuest.seeds)+' 枚。':'尚未接取。前往遗迹附近寻找精灵艾琳并与她交谈。';
- witch.textContent=witchQuest.complete?'已完成！月光草已交给莉薇娅。':witchQuest.active?'进行中：月光草 '+witchQuest.herbs+'/2。还需要 '+(2-witchQuest.herbs)+' 株。':'尚未接取。前往木屋附近拜访魔女莉薇娅。';
+ seed.textContent=seedQuest.complete?'已完成！萤光种子已全部交给艾琳，奖励已领取。':seedQuest.active?'进行中：萤光种子 '+seedQuest.seeds+'/3。还需要 '+(3-seedQuest.seeds)+' 枚。下一步：在林地发光苔藓附近寻找并采集。':'尚未接取。下一步：前往遗迹旁找到精灵艾琳，与她交谈接取委托。';
+ witch.textContent=witchQuest.complete?'已完成！月光草已交给莉薇娅，魔女护符已获得。':witchQuest.active?'进行中：月光草 '+witchQuest.herbs+'/2。还需要 '+(2-witchQuest.herbs)+' 株。下一步：寻找淡蓝色发光植物并采集。':'尚未接取。下一步：前往木屋附近找到魔女莉薇娅，与她交谈接取委托。';
+ const seedState=$('taskSeedState'),witchState=$('taskWitchState');
+ seedState.textContent=seedQuest.complete?'已完成':seedQuest.active?'进行中':'未接取';seedState.className='quest-state '+(seedQuest.complete?'done':seedQuest.active?'active':'');
+ witchState.textContent=witchQuest.complete?'已完成':witchQuest.active?'进行中':'未接取';witchState.className='quest-state '+(witchQuest.complete?'done':witchQuest.active?'active':'');
  $('taskSeedProgress').style.width=(seedQuest.complete?100:seedQuest.active?seedQuest.seeds/3*100:0)+'%';
  $('taskWitchProgress').style.width=(witchQuest.complete?100:witchQuest.active?witchQuest.herbs/2*100:0)+'%';
 }
