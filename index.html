@@ -97,12 +97,28 @@ function npcTag(label,x,y,color){c.font='11px sans-serif';const w=c.measureText(
 npcTag('艾琳',145,128,'#8bd5b4');npcTag('莉薇娅',492,116,'#c7b7d8');
 if(hero&&nearNpc(145,135)){c.beginPath();c.arc(145,112,17,0,Math.PI*2);c.strokeStyle='#b8f3d5';c.lineWidth=2;c.globalAlpha=.8;c.stroke();c.globalAlpha=1}
 if(hero&&nearNpc(492,136)){c.beginPath();c.arc(492,101,17,0,Math.PI*2);c.strokeStyle='#d8baf0';c.lineWidth=2;c.globalAlpha=.8;c.stroke();c.globalAlpha=1}
-if(enemy){r(426,175,26,24,enemy.boss?'#57465f':'#6a9f58');r(430,168,18,10,enemy.boss?'#986a83':'#8fc86b');r(433,171,3,3,'#263b32');r(443,171,3,3,'#263b32');c.fillStyle='#fff';c.font='13px sans-serif';c.fillText(enemy.name+' '+enemy.hp+'/'+enemy.max,390,155);r(420,159,52,4,'#3c2928');r(420,159,52*Math.max(0,enemy.hp/enemy.max),4,enemy.boss?'#bd6377':'#b9d77b')}
+if(enemy){
+/* 史莱姆/守卫：椭圆像素轮廓、阴影、高光与分层面部 */
+r(427,195,25,4,'#46613b');r(430,191,19,3,'#587b43');
+r(426,180,4,12,enemy.boss?'#49394f':'#54834c');r(430,172,18,20,enemy.boss?'#57465f':'#6a9f58');r(434,168,12,5,enemy.boss?'#986a83':'#8fc86b');r(438,165,5,4,enemy.boss?'#76516e':'#a8d77b');
+r(431,176,5,3,enemy.boss?'#c68aa0':'#b9e58a');r(443,177,4,2,enemy.boss?'#c68aa0':'#b9e58a');
+r(433,180,3,4,'#263b32');r(444,180,3,4,'#263b32');r(434,181,1,1,'#fff3d6');r(445,181,1,1,'#fff3d6');
+if(enemy.boss){r(428,168,4,7,'#9b6c83');r(448,167,4,8,'#9b6c83');r(437,188,8,2,'#d7a2a0')}
+c.fillStyle='#fff';c.font='13px sans-serif';c.fillText(enemy.name+' '+enemy.hp+'/'+enemy.max,390,155);r(420,159,52,4,'#3c2928');r(420,159,52*Math.max(0,enemy.hp/enemy.max),4,enemy.boss?'#bd6377':'#b9d77b')
+}
 // 像素冒险者：职业装备与朝向会随移动改变
 const px=hero?.x||300,py=hero?.y||210,step=hero?((hero.steps||0)%2):0;
 const coat=hero?.job==='魔法师'?'#655a9a':hero?.job==='游侠'?'#477c65':hero?.gender==='男'?'#426c8c':'#8b587d';
-r(px-7,py-22,14,6,'#49352f');r(px-9,py-18,18,9,hero?.gender==='男'?'#694b37':'#a16c55');r(px-7,py-12,14,9,'#efc49a');r(px-8,py-3,16,11,coat);r(px-10,py-1,4,8,'#d8c39a');r(px+6,py-1,4,8,'#d8c39a');
-r(px-6+(step?2:0),py+7,5,8,'#584536');r(px+2-(step?2:0),py+7,5,8,'#584536');
+/* 角色像素层次：发型、脸部、外套、腰带、靴子与步行动作 */
+r(px-8,py-22,16,5,'#49352f');r(px-9,py-19,18,4,hero?.gender==='男'?'#694b37':'#a16c55');r(px-8,py-15,16,5,'#efc49a');r(px-7,py-12,14,7,'#efc49a');
+r(px-9,py-8,18,3,coat);r(px-8,py-5,16,11,coat);r(px-6,py-5,4,8,'#ffffff22');r(px+3,py-5,4,8,'#20202a33');
+r(px-10,py-3,4,8,coat);r(px+6,py-3,4,8,coat);r(px-11,py+1,4,4,'#d8c39a');r(px+7,py+1,4,4,'#d8c39a');
+r(px-5,py+4,10,3,'#b58b54');r(px-2,py+4,4,3,'#e4c47b');
+r(px-6+(step?2:0),py+7,5,7,'#584536');r(px+2-(step?2:0),py+7,5,7,'#584536');r(px-7+(step?2:0),py+13,6,3,'#382f2b');r(px+1-(step?2:0),py+13,6,3,'#382f2b');
+if(hero?.gender==='女'){r(px-9,py-18,3,9,'#a16c55');r(px+6,py-18,3,9,'#a16c55');r(px-8,py-22,5,3,'#c18b69')}else{r(px-8,py-21,7,3,'#694b37')}
+if(hero?.job==='游侠'){r(px-10,py-7,4,8,'#315c49');r(px+7,py-7,4,8,'#315c49');r(px+5,py-3,5,5,'#b8a16c')}
+else if(hero?.job==='魔法师'){r(px-10,py-8,4,10,'#514579');r(px+7,py-8,4,10,'#514579');r(px-2,py-4,4,4,'#b9e7ed')}
+else{r(px-10,py-7,4,8,'#9b7950');r(px+7,py-7,4,8,'#9b7950');r(px-2,py-4,4,3,'#c7a66a')}
 const facing=hero?.facing||'down',weaponSide=facing==='left'?-1:1;
 if(facing==='up'||facing==='down'){const wy=facing==='up'?-1:1;if(hero?.job==='剑士'){r(px-2,py+wy*10-2,4,16,'#d9d2bd');r(px-1,py+wy*18-2,2,5,'#e9e3cf');r(px-5,py+wy*8-1,10,3,'#bd9a5b')}else if(hero?.job==='游侠'){r(px-2,py+wy*10-2,4,17,'#9c7548');r(px-5,py+wy*17-2,10,4,'#d8c49a')}else{r(px-2,py+wy*10-2,4,16,'#8a6b49');r(px-5,py+wy*17-3,10,7,'#a7e6ec');r(px-1,py+wy*21-2,3,3,'#fff3b0')}}
 else if(hero?.job==='剑士'){r(px+weaponSide*9-1,py-12,3,17,'#d9d2bd');r(px+weaponSide*10-1,py-17,2,6,'#e9e3cf');r(px+weaponSide*7-1,py-1,7,2,'#bd9a5b')}
