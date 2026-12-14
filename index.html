@@ -27,6 +27,7 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
  .joy-base{position:absolute;inset:0;border:2px solid #a9c7b5aa;border-radius:50%;background:#152b26d9;box-shadow:0 4px 18px #0008}
  .joy-knob{position:absolute;width:52px;height:52px;left:36px;top:36px;border:2px solid #d9e8d8;border-radius:50%;background:#668d79;box-shadow:0 3px 10px #0008;pointer-events:none}
  .mobile-hint{position:absolute;left:0;right:0;bottom:-20px;text-align:center;font-size:10px;color:#b9cabe}
+ #npcInteract{min-height:50px;min-width:124px;font-size:14px}
  #attack,#skill,#potion{position:fixed;z-index:16;right:14px;bottom:calc(32px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;padding:5px;font-size:13px;box-shadow:0 4px 16px #0009}
  #skill{right:98px;bottom:calc(102px + env(safe-area-inset-bottom));width:66px;height:66px}
  #potion{right:98px;bottom:calc(28px + env(safe-area-inset-bottom));width:66px;height:66px}
@@ -35,6 +36,25 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
  #world{touch-action:pan-y}
 }
 @media(min-width:700px){.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}.layout .panel{margin:0}}
+@media(max-width:900px) and (orientation:landscape){
+ body{min-height:100dvh;padding:0;overflow:hidden}
+ #app{max-width:none;height:100dvh;padding:6px 10px;display:flex;flex-direction:column}
+ .top{min-height:34px;flex:none}
+ #game{flex:1;min-height:0;overflow:hidden}
+ .layout{height:100%;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(210px,.85fr);gap:8px}
+ .layout>section:first-child{min-height:0;display:flex;flex-direction:column;justify-content:center}
+ .layout aside{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+ .layout aside .panel{margin:4px 0;padding:8px}
+ .layout aside .panel h2{font-size:14px;margin-bottom:5px}
+ #world{max-height:calc(100dvh - 100px);width:100%;object-fit:contain}
+ #nearbyHint{font-size:11px;min-height:28px;padding:4px 8px}
+ .mobile-controls{left:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:112px;height:112px}
+ .joy-knob{width:48px;height:48px;left:32px;top:32px}
+ #attack{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:66px;height:66px}
+ #skill{right:86px;bottom:calc(78px + env(safe-area-inset-bottom));width:58px;height:58px}
+ #potion{right:86px;bottom:calc(10px + env(safe-area-inset-bottom));width:58px;height:58px}
+ body{padding-bottom:0}
+}
 .cinematic{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at center,#25372deF 0%,#080e10f5 75%);display:flex;align-items:center;justify-content:center;padding:26px;text-align:center;opacity:0;transition:opacity .8s ease;pointer-events:none}.cinematic.show{opacity:1;pointer-events:auto}.cinematic-card{max-width:620px;border:1px solid #b99b61;border-radius:18px;padding:28px 22px;background:#101a19eF;box-shadow:0 0 55px #c29a4b33}.cinematic-kicker{color:#e8c77b;letter-spacing:4px;font-size:12px}.cinematic-title{font-size:clamp(26px,7vw,42px);color:#f0d69a;margin:16px 0}.cinematic-line{font-size:16px;line-height:1.9;color:#e6e4d7;min-height:86px}.cinematic-skip{margin-top:18px;font-size:12px;color:#aeb9ad}
 @keyframes impactShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
 @keyframes impactGlow{0%{filter:brightness(1)}35%{filter:brightness(1.65) saturate(1.3)}100%{filter:brightness(1)}}
@@ -856,6 +876,31 @@ if(craftedWeapon){
  else if(hero?.job==='游侠'){r(px+weaponSide*8-1,py-13,3,20,'#9c7548');r(px+weaponSide*7-1,py-17,5,5,'#d8c49a')}
  else{r(px+weaponSide*10-1,py-12,3,18,'#8a6b49');r(px+weaponSide*8-1,py-18,7,7,'#a7e6ec');r(px+weaponSide*10-1,py-20,3,3,'#fff3b0')}
 }
+ // 职业攻击动作帧：武器与手臂随出招进度改变姿态，而不只在敌人身上播放特效
+ const playerMotion=combatMotion.player,playerMotionAge=playerMotion?performance.now()-playerMotion.start:9999;
+ if(playerMotion&&playerMotionAge<playerMotion.duration){
+  const t=Math.max(0,playerMotionAge/playerMotion.duration),swing=Math.sin(t*Math.PI),reach=Math.sin(Math.min(1,t*1.22)*Math.PI/2);
+  const side=facing==='left'?-1:1,front=facing==='up'?-1:1;
+  if(playerMotion.kind==='sword'){
+   const handX=px+side*(10+reach*7),handY=py-3-reach*8;
+   r(handX-2,handY-1,5,5,'#d8c39a');r(handX+side*2,handY-4,3,5,'#76513b');
+   c.save();c.globalAlpha=.35+swing*.65;c.strokeStyle='#fff0b8';c.lineWidth=2.4;c.beginPath();
+   c.arc(px+side*7,py-3,19,-1.55+reach*1.9,-.65+reach*1.9);c.stroke();
+   c.strokeStyle='#e7d5a5';c.lineWidth=4;c.beginPath();c.moveTo(handX,handY);c.lineTo(handX+side*(8+reach*10),handY-front*(10+reach*8));c.stroke();
+   c.strokeStyle='#f5f0d8';c.lineWidth=2;c.beginPath();c.moveTo(handX+side*(8+reach*10),handY-front*(10+reach*8));c.lineTo(handX+side*(12+reach*10),handY-front*(17+reach*8));c.stroke();c.restore();
+  }else if(playerMotion.kind==='arrow'){
+   const bowX=px+side*(10+reach*3),bowY=py-4;
+   r(bowX-2,bowY-12,4,3,'#9b7044');r(bowX+side*2,bowY-7,2,14,'#d5b77c');r(bowX-2,bowY+7,4,3,'#9b7044');
+   c.save();c.globalAlpha=.65+swing*.35;c.strokeStyle='#e7d9b7';c.lineWidth=1.3;c.beginPath();c.moveTo(bowX,bowY-12);c.quadraticCurveTo(bowX-side*(5+reach*8),bowY,bowX,bowY+12);c.stroke();
+   c.strokeStyle='#e9d9ac';c.lineWidth=2;c.beginPath();c.moveTo(px+side*3,py-2);c.lineTo(px+side*(9+reach*12),py-2);c.stroke();c.restore();
+   r(px+side*(8+reach*10),py-4,3,4,'#e5d5b2');
+  }else{
+   const staffX=px+side*(10+reach*4),staffY=py-5;
+   r(staffX-2,staffY-15,4,22,'#765239');r(staffX-4,staffY-19,8,5,'#b78b55');
+   r(staffX-3,staffY-25,6,7,'#8fe5e9');r(staffX-1,staffY-23,3,3,'#f4ffff');
+   c.save();c.globalAlpha=.35+swing*.65;c.strokeStyle='#a8eaf0';c.lineWidth=2;c.beginPath();c.arc(staffX,staffY-21,9+reach*5,0,Math.PI*2);c.stroke();c.strokeStyle='#e6d7ff';c.beginPath();c.arc(staffX,staffY-21,14+reach*6,0,Math.PI*2);c.stroke();c.restore();
+  }
+ }
  // 星铁强化会逐级改变武器的像素光泽，不影响角色碰撞与攻击判定
  if(weaponLevel>0){
    const vertical=facing==='up'||facing==='down';
@@ -1146,13 +1191,15 @@ function triggerNpcInteraction(){
  openNpcDialog(nearest);
 }
 const npcButton=$('npcInteract');
-npcButton.style.touchAction='manipulation';
-const fireNpcInteraction=e=>{if(e){e.preventDefault();e.stopPropagation()}const now=performance.now();if(now-npcTouchHandledAt<420)return;npcTouchHandledAt=now;triggerNpcInteraction()};
-npcButton.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.pointerType==='touch')npcButton.classList.add('is-pressed')},{passive:true});
-npcButton.addEventListener('pointerup',e=>{npcButton.classList.remove('is-pressed');fireNpcInteraction(e)});
+npcButton.type='button';npcButton.style.touchAction='manipulation';
+npcButton.setAttribute('aria-label','与附近的居民交谈');
+npcButton.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')npcButton.classList.add('is-pressed')},{passive:true});
 npcButton.addEventListener('pointercancel',()=>npcButton.classList.remove('is-pressed'));
-npcButton.addEventListener('touchend',e=>fireNpcInteraction(e),{passive:false});
-npcButton.addEventListener('click',e=>{if(e.detail===0)fireNpcInteraction(e);else if(performance.now()-npcTouchHandledAt>420)fireNpcInteraction(e)});
+npcButton.addEventListener('click',e=>{
+ e.preventDefault();e.stopPropagation();npcButton.classList.remove('is-pressed');
+ if(npcButton.disabled||npcButton.hidden)return;
+ triggerNpcInteraction();
+},true);
 $('npcDialogClose').onclick=closeNpcDialog;$('npcDialog').addEventListener('click',e=>{if(e.target===$('npcDialog'))closeNpcDialog()});
 $('talk').onclick=()=>{if(!hero)return;if(!nearNpc(145,135)){log('艾琳在遗迹旁边，继续向她靠近后点击交谈。');return}if(seedQuest.complete){log('艾琳：谢谢你，森林的微光重新亮起来了！');return}if(!seedQuest.active){seedQuest.active=true;log('艾琳：请帮我找回三枚萤光种子。它们藏在森林的发光苔藓附近。');log('已接取任务：萤光种子。');updateQuest()}else if(seedQuest.seeds>=3){seedQuest.complete=true;hero.xp+=25;potions++;log('艾琳：你做到了！这是给你的谢礼。获得 25 点经验和 1 瓶生命药水。');while(hero.xp>=xpToNextLevel(hero.lv)){hero.xp-=xpToNextLevel(hero.lv);hero.lv++;hero.max+=12;hero.hp=hero.max;log('✨ 升级！现在是 Lv.'+hero.lv)}stats();updateQuest()}else{log('艾琳：还差 '+(3-seedQuest.seeds)+' 枚萤光种子，继续在发光苔藓附近找找吧。')} $('place').textContent='迷雾林地 · 精灵艾琳的指引'};
 function updateWitchQuest(){scheduleSave();const status=$('witchQuestStatus');if(witchQuest.complete){status.textContent='已完成：月光草 ×2 · 获得魔女护符';$('witchQuestBar').style.width='100%';return}if(!witchQuest.active){status.textContent='尚未接取。拜访莉薇娅，听听她的新请求。';$('witchQuestBar').style.width='0%';return}status.textContent='收集月光草：'+witchQuest.herbs+'/2';$('witchQuestBar').style.width=(witchQuest.herbs/2*100)+'%';scheduleSave()}
