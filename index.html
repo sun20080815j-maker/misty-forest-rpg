@@ -293,6 +293,16 @@ function drawTitleScene(){
 }
 drawTitleScene();
 const ctx=$('world').getContext('2d');
+function fitWorldCanvas(){
+ const canvas=$('world'),rect=canvas.getBoundingClientRect();
+ if(!rect.width||!rect.height)return;
+ const dpr=Math.max(1,Math.min(3,window.devicePixelRatio||1));
+ const width=Math.round(rect.width*dpr),height=Math.round(rect.height*dpr);
+ if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+ ctx.setTransform(width/640,0,0,height/400,0,0);ctx.imageSmoothingEnabled=false;
+}
+window.addEventListener('resize',()=>{if(hero)draw()});
+
 function log(s){$('log').innerHTML=s+'<br>'+ $('log').innerHTML}
 const roamingWildlife=[{name:'苔藓史莱姆',x:350,y:310,lastEncounter:-999},{name:'迷途狼',x:475,y:315,lastEncounter:-999},{name:'枯枝妖',x:510,y:170,lastEncounter:-999}];
 function wildlifePosition(w,i){const t=Date.now()/1000;return{x:w.x+Math.sin(t*.65+i*2.1)*18,y:w.y+Math.cos(t*.48+i*1.7)*10}}
@@ -328,6 +338,7 @@ function updateWildlifeAI(dx,dy){
 function tryRoamingEncounter(){if(!hero||insideSecretGrove||enemy)return;const phase=Math.floor(daySteps/90)%4;for(let i=0;i<roamingWildlife.length;i++){const w=roamingWildlife[i];if((w.name==='迷途狼'&&phase<2)||(w.name==='枯枝妖'&&phase===3)||daySteps-w.lastEncounter<55)continue;const p=wildlifePosition(w,i);if(Math.hypot(hero.x-p.x,hero.y-p.y)<25){w.lastEncounter=daySteps;const elite=Math.random()<.12,baseHp=28+hero.lv*7;enemy={name:w.name,hp:Math.round(baseHp*(elite?1.7:1)),max:Math.round(baseHp*(elite?1.7:1)),atk:Math.round((7+hero.lv*2)*(elite?1.4:1)),boss:false,elite,turns:0};skillCooldown=0;updateEnemyDisplay();updateCombatButtons();log(elite?'你惊动了一只精英'+w.name+'！它从藏身处猛扑出来！':'你靠得太近，'+w.name+'突然发动攻击！');return}}}
 
 function draw(){
+fitWorldCanvas();
 const c=ctx;c.clearRect(0,0,640,400);c.imageSmoothingEnabled=false;
 const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
 if(insideSecretGrove){drawSecretGrove(c,r);updateNearbyHint();return;}
