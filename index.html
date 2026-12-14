@@ -424,6 +424,7 @@ function drawRegionBackdrop(c,r){
  // Shared landmarks: zone name and a visible reward cache.
  const names={lake:'月镜湖',ruins:'古王庭遗迹',blight:'腐化林地'};
  c.fillStyle='#f5e7bd';c.font='bold 14px sans-serif';c.fillText(names[region]||'迷雾森林',12,18);
+ c.font='bold 11px sans-serif';c.textAlign='center';if(region==='lake')c.fillText('← 返回迷雾森林',48,198);else if(region==='ruins')c.fillText('↓ 返回迷雾森林',320,386);else if(region==='blight')c.fillText('↑ 返回迷雾森林',320,20);c.textAlign='start';
  const cache={lake:[480,178],ruins:[320,226],blight:[320,259]}[region];
  if(cache){r(cache[0]-13,cache[1]+8,28,4,'#252b2a');r(cache[0]-10,cache[1]-3,22,12,regionCacheTaken[region]?'#51483b':'#8b603b');r(cache[0]-11,cache[1]-6,24,5,'#c29a5d');r(cache[0]-2,cache[1]-2,5,7,regionCacheTaken[region]?'#655b4c':'#e7cb7b');if(!regionCacheTaken[region]){r(cache[0]-1,cache[1]-12,3,3,'#fff0a0');r(cache[0]+5,cache[1]-15,2,2,'#d7f1e2')}}
 }
@@ -506,6 +507,7 @@ r(382,150,5,23,'#725039');r(377,145,15,8,'#f6cf73');r(380,139,9,8,'#ffe7a0');
 for(let i=0;i<10;i++){let x=40+i*59,y=40+(i*37)%310;r(x,y,3,3,'#fff0a0')}
 gatherSpots.forEach(p=>{if((!hero||hero.region==='forest')&&!p.taken){r(p.x-5,p.y-3,10,7,p.type==='seed'?'#b8f3d5':'#9dc9ef');r(p.x-2,p.y-7,4,4,'#fff4bd');r(p.x-1,p.y-11,2,3,'#fff8d9')}})
 if(hero&&hero.region!=='forest')drawRegionBackdrop(c,r);
+if(hero&&hero.region==='forest'){r(596,178,7,39,'#584637');r(603,172,5,51,'#9c8055');r(608,178,5,39,'#5b4937');r(599,174,15,4,'#d7bc7c');c.fillStyle='#fff0bd';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText('月镜湖 →',594,165);r(292,3,5,27,'#6b5945');r(343,3,5,27,'#6b5945');r(288,2,56,5,'#b39a6b');c.fillText('↑ 古王庭',320,42);r(278,365,5,28,'#5c4838');r(345,365,5,28,'#5c4838');r(274,363,80,5,'#9c8055');c.fillText('↓ 腐化林地',320,357);c.textAlign='start'}
 if(!hero||hero.region==='forest'){
 /* NPC待机动画：轻微呼吸起伏，偶尔眨眼；对话打开时有更明显的说话动作 */
 const npcAnimTime=Date.now()/1000,npcDialogOpen=!$('npcDialog').classList.contains('hidden'),npcTalkingErin=npcDialogOpen&&activeNpcDialog==='erin',npcTalkingWitch=npcDialogOpen&&activeNpcDialog==='witch',npcBlinkErin=(npcAnimTime%4.7)<.16,npcBlinkWitch=((npcAnimTime+1.9)%5.3)<.16,npcBob=Math.sin(npcAnimTime*2.2)*1.15+((npcTalkingErin||npcTalkingWitch)?Math.sin(npcAnimTime*12)*.8:0);
