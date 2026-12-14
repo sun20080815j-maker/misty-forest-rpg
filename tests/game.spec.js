@@ -35,7 +35,7 @@ test('Android portrait touch emulation: joystick drag, NPC interaction and HUD',
   const joystick = page.locator('#mobileJoystick');
   await expect(joystick).toBeVisible();
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('mistyForestSave') || 'null'));
-  await page.evaluate(async () => {
+  const diagnostics = await page.evaluate(async () => {
     const el = document.getElementById('mobileJoystick');
     const box = el.getBoundingClientRect();
     const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
@@ -50,14 +50,15 @@ test('Android portrait touch emulation: joystick drag, NPC interaction and HUD',
     await new Promise(resolve => setTimeout(resolve, 850));
     const afterWait = { active: joystickPointer, vector: { ...joystickVector }, current: { ...joystickCurrent }, hero: { x: hero.x, y: hero.y } };
     window.dispatchEvent(pointer('pointerup', cx + 30, cy + 8));
-    console.log('pointer diagnostics', afterDown, afterMove, afterWait);
+    return { afterDown, afterMove, afterWait };
   });
+  console.log('pointer diagnostics', diagnostics);
   await page.waitForTimeout(600);
-  const after = await page.evaluate(() => JSON.parse(localStorage.getItem('mistyForestSave') || 'null'));
+  const after = await page.evaluate(() => { saveGame(true); return { saved: JSON.parse(localStorage.getItem('mistyForestSave') || 'null'), live: { x: hero.x, y: hero.y } }; });
   expect(before).not.toBeNull();
-  expect(after).not.toBeNull();
-  expect(Math.hypot(after.hero.x - before.hero.x, after.hero.y - before.hero.y)).toBeGreaterThan(10);
-  console.log('portrait: joystick moved player', before.hero.x, after.hero.x);
+  expect(after.saved).not.toBeNull();
+  expect(Math.hypot(after.live.x - before.hero.x, after.live.y - before.hero.y)).toBeGreaterThan(10);
+  console.log('portrait: joystick moved player', before.hero.x, before.hero.y, after.live);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBeFalsy();
 
