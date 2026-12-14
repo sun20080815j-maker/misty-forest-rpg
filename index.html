@@ -25,7 +25,11 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
 #world.hit-player{animation:impactShake .24s ease,impactGlow .3s ease}
 #world.hit-enemy{animation:impactShake .18s ease,impactGlow .35s ease}
 #enemy{transition:color .15s ease}
-#enemy.critical{color:#ffe39a;text-shadow:0 0 12px #e8a84a}\n@keyframes enemyFlash{0%,100%{filter:brightness(1);transform:translateX(0)}35%{filter:brightness(2.2) saturate(.5);transform:translateX(3px)}}\n@keyframes playerFlash{0%,100%{filter:brightness(1)}35%{filter:brightness(1.8) sepia(.6)}}\n#enemy.hurt{animation:enemyFlash .28s ease}\n#world.hit-player{animation:impactShake .24s ease,impactGlow .3s ease,playerFlash .3s ease}
+#enemy.critical{color:#ffe39a;text-shadow:0 0 12px #e8a84a}
+@keyframes enemyFlash{0%,100%{filter:brightness(1);transform:translateX(0)}35%{filter:brightness(2.2) saturate(.5);transform:translateX(3px)}}
+@keyframes playerFlash{0%,100%{filter:brightness(1)}35%{filter:brightness(1.8) sepia(.6)}}
+#enemy.hurt{animation:enemyFlash .28s ease}
+#world.hit-player{animation:impactShake .24s ease,impactGlow .3s ease,playerFlash .3s ease}
 </style></head><body><div id="app">
 <header class="top"><div class="brand">✦ 雾隐森林 <span class="muted">/ 遗失的星火</span></div><div class="row"><select id="musicTrack" aria-label="选择背景音乐"><option value="oath">迷雾中的誓言</option><option value="fire">星火反击</option><option value="epic">星火反击·史诗交响</option></select><button id="sound">♫ 音乐：关闭</button></div></header>
 <section id="start" class="panel"><div style="font-size:54px">🌲 ✨ 🌲</div><h1>雾隐森林</h1><p class="muted">古老的森林正在苏醒。星火熄灭之后，你听见了远方的呼唤。</p>
