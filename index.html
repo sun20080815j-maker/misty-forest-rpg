@@ -20,7 +20,7 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
 .controls button{height:48px;padding:0;font-size:20px;touch-action:none}.controls button:nth-child(1){grid-column:2}.controls button:nth-child(2){grid-column:1;grid-row:2}.controls button:nth-child(3){grid-column:2;grid-row:2}.controls button:nth-child(4){grid-column:3;grid-row:2}
 @media(min-width:700px){.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}.layout .panel{margin:0}}
 </style></head><body><div id="app">
-<header class="top"><div class="brand">✦ 雾隐森林 <span class="muted">/ 遗失的星火</span></div><button id="sound">♫ 音乐：关闭</button></header>
+<header class="top"><div class="brand">✦ 雾隐森林 <span class="muted">/ 遗失的星火</span></div><div class="row"><select id="musicTrack" aria-label="选择背景音乐"><option value="oath">迷雾中的誓言</option><option value="fire">星火反击</option></select><button id="sound">♫ 音乐：关闭</button></div></header>
 <section id="start" class="panel"><div style="font-size:54px">🌲 ✨ 🌲</div><h1>雾隐森林</h1><p class="muted">古老的森林正在苏醒。星火熄灭之后，你听见了远方的呼唤。</p>
 <h2>创建冒险者</h2><label>名字 <input id="heroName" maxlength="12" value="旅人" style="padding:9px;background:#20332e;color:white;border:1px solid #789486;border-radius:8px;width:130px"></label>
 <div class="row" style="justify-content:center"><label><input type="radio" name="gender" value="女" checked> 女</label><label><input type="radio" name="gender" value="男"> 男</label></div>
@@ -32,7 +32,7 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
 <section class="panel"><h2>✨ 艾琳的委托</h2><div id="questStatus" class="muted">尚未接取任务。与精灵艾琳交谈即可接取。</div><div class="bar"><i id="questBar" style="width:0%;background:#d9bd70"></i></div></section><section class="panel"><h2>🌙 魔女的委托</h2><div id="witchQuestStatus" class="muted">拜访莉薇娅，听听她的新请求。</div><div class="bar"><i id="witchQuestBar" style="width:0%;background:#a98bd0"></i></div></section><section class="panel"><h2>📜 冒险日志</h2><div id="log">你来到了迷雾林地。远处似乎有什么东西在移动……</div></section>
 <section class="panel"><h2>🎒 背包</h2><div id="bag" class="muted">生命药水 ×2 · 旧铁剑 ×1</div></section></aside></div></main>
 </div><script>
-const $=id=>document.getElementById(id);let hero,enemy=null,potions=2,keys={},audioOn=false;
+const $=id=>document.getElementById(id);let hero,enemy=null,potions=2,keys={},audioOn=false;let musicContext=null,musicTimer=null,musicNextTime=0,musicStep=0,musicMaster=null,musicNoise=null;
 let seedQuest={active:false,seeds:0,complete:false};let witchBlessing=false;let witchQuest={active:false,herbs:0,complete:false};
 const ctx=$('world').getContext('2d');
 function log(s){$('log').innerHTML=s+'<br>'+ $('log').innerHTML}
@@ -74,6 +74,50 @@ $('witch').onclick=()=>{if(!hero)return;if(!witchBlessing){witchBlessing=true;po
 $('explore').onclick=()=>{if(enemy){log('先解决眼前的敌人吧。');return}if(Math.random()<.72)spawn();else{if(seedQuest.active&&!seedQuest.complete&&seedQuest.seeds<3){seedQuest.seeds++;log('✨ 你从发光苔藓中找到了萤光种子！');updateQuest();if(seedQuest.seeds===3)log('三枚种子已集齐，回去找艾琳领取奖励。');}else if(witchQuest.active&&!witchQuest.complete&&witchQuest.herbs<2){witchQuest.herbs++;log('🌙 你采到了一株月光草！');updateWitchQuest();if(witchQuest.herbs===2)log('月光草已经集齐，回去找莉薇娅吧。')}else{log('你发现了发光的苔藓，生命恢复 5 点。');hero.hp=Math.min(hero.max,hero.hp+5);stats()}}};
 $('attack').onclick=()=>strike(hero.power,'普通攻击');$('skill').onclick=()=>strike(hero.job==='剑士'?hero.power+12:hero.job==='游侠'?hero.power+9:hero.power+15,hero.job==='剑士'?'✦ 旋风斩':hero.job==='游侠'?'✦ 穿心箭':'✦ 星火术');
 $('potion').onclick=()=>{if(!potions){log('药水已经用完了。');return}if(hero.hp===hero.max){log('生命值已经满了。');return}potions--;hero.hp=Math.min(hero.max,hero.hp+35);log('使用生命药水，恢复 35 点生命。');stats()};
-$('sound').onclick=()=>{audioOn=!audioOn;$('sound').textContent='♫ 音乐：'+(audioOn?'开启（预留）':'关闭');log(audioOn?'音乐开关已开启；背景音乐将在后续版本加入。':'音乐已关闭。')};
+const musicTracks={
+oath:{tempo:112,melody:[76,0,79,81,83,0,81,79,76,0,74,76,79,0,76,74,72,0,76,79,81,0,79,76,74,0,72,74,76,0,74,72],bass:[48,48,53,53,55,55,50,50],chords:[[60,64,67],[65,69,72],[67,71,74],[62,65,69]]},
+fire:{tempo:148,melody:[81,81,84,88,86,84,81,0,79,79,83,86,84,83,79,0,77,81,84,89,88,84,81,0,83,86,89,91,89,86,83,0],bass:[41,41,48,48,43,43,50,50],chords:[[53,57,60],[60,64,67],[55,59,62],[62,65,69]]}
+};
+const midiHz=n=>440*Math.pow(2,(n-69)/12);
+function ensureMusic(){
+ if(!musicContext){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){log('当前浏览器不支持网页音频。');return false}musicContext=new AC();musicMaster=musicContext.createGain();musicMaster.gain.value=0;musicMaster.connect(musicContext.destination);musicNoise=musicContext.createBuffer(1,musicContext.sampleRate,musicContext.sampleRate);const data=musicNoise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}
+ return true;
+}
+function tone(freq,start,duration,wave,volume,filterFreq){
+ const o=musicContext.createOscillator(),g=musicContext.createGain(),f=musicContext.createBiquadFilter();o.type=wave; o.frequency.setValueAtTime(freq,start);f.type='lowpass';f.frequency.setValueAtTime(filterFreq||2600,start);g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(volume,start+.025);g.gain.exponentialRampToValueAtTime(.0001,start+duration);o.connect(f);f.connect(g);g.connect(musicMaster);o.start(start);o.stop(start+duration+.04);
+}
+function chordTone(freq,start,duration,volume){
+ const o=musicContext.createOscillator(),g=musicContext.createGain(),f=musicContext.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(freq,start);o.detune.setValueAtTime(-5,start);f.type='lowpass';f.frequency.setValueAtTime(1250,start);g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(volume,start+.18);g.gain.setValueAtTime(volume*.72,start+duration*.72);g.gain.exponentialRampToValueAtTime(.0001,start+duration);o.connect(f);f.connect(g);g.connect(musicMaster);o.start(start);o.stop(start+duration+.05);
+}
+function noiseHit(start,duration,volume,cutoff){
+ const src=musicContext.createBufferSource(),f=musicContext.createBiquadFilter(),g=musicContext.createGain();src.buffer=musicNoise;f.type='highpass';f.frequency.setValueAtTime(cutoff,start);g.gain.setValueAtTime(volume,start);g.gain.exponentialRampToValueAtTime(.0001,start+duration);src.connect(f);f.connect(g);g.connect(musicMaster);src.start(start);src.stop(start+duration);
+}
+function drum(kind,t){
+ if(kind==='kick'){const o=musicContext.createOscillator(),g=musicContext.createGain();o.type='sine';o.frequency.setValueAtTime(115,t);o.frequency.exponentialRampToValueAtTime(42,t+.16);g.gain.setValueAtTime(.34,t);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(musicMaster);o.start(t);o.stop(t+.23)}
+ if(kind==='snare')noiseHit(t,.19,.15,900);
+ if(kind==='hat')noiseHit(t,.055,.045,6500);
+}
+function scheduleMusicStep(step,t,track){
+ const eighth=60/track.tempo/2,beat=step/2,bar=Math.floor(step/8),within=step%8;
+ const note=track.melody[step%track.melody.length];
+ if(note) {tone(midiHz(note),t,eighth*.92,'sawtooth',.075,3200);tone(midiHz(note+12),t,eighth*.75,'triangle',.025,4200)}
+ if(within%2===0){const bass=track.bass[beat%track.bass.length];tone(midiHz(bass-12),t,eighth*1.85,'triangle',.12,700)}
+ if(within===0){const chord=track.chords[bar%track.chords.length];chord.forEach(n=>chordTone(midiHz(n),t,60/track.tempo*1.85,.025))}
+ if(within%2===0){const b=within/2;if(b===0||b===2)drum('kick',t);if(b===1||b===3)drum('snare',t)}
+ drum('hat',t);
+}
+function startMusic(){
+ if(!ensureMusic())return;
+ musicContext.resume();musicNextTime=musicContext.currentTime+.08;musicStep=0;
+ const track=musicTracks[$('musicTrack').value];
+ musicMaster.gain.cancelScheduledValues(musicContext.currentTime);musicMaster.gain.setTargetAtTime(.62,musicContext.currentTime,.12);
+ musicTimer=setInterval(()=>{const current=musicTracks[$('musicTrack').value],stepDur=60/current.tempo/2;while(musicNextTime<musicContext.currentTime+.22){scheduleMusicStep(musicStep,musicNextTime,current);musicNextTime+=stepDur;musicStep=(musicStep+1)%32}},80);
+}
+function stopMusic(){
+ if(musicTimer){clearInterval(musicTimer);musicTimer=null}
+ if(musicContext&&musicMaster){musicMaster.gain.cancelScheduledValues(musicContext.currentTime);musicMaster.gain.setTargetAtTime(0,musicContext.currentTime,.08)}
+}
+$('sound').onclick=()=>{audioOn=!audioOn;if(audioOn)startMusic();else stopMusic();$('sound').textContent='♫ 音乐：'+(audioOn?'开启':'关闭');log(audioOn?'背景音乐已开启。':'音乐已关闭。')};
+$('musicTrack').onchange=()=>{if(audioOn){stopMusic();if(musicTimer)clearInterval(musicTimer);startMusic()}log('已选择曲目：《'+$('musicTrack').selectedOptions[0].textContent+'》。')};
 document.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')move(0,-12);if(e.key==='ArrowDown'||e.key==='s')move(0,12);if(e.key==='ArrowLeft'||e.key==='a')move(-12,0);if(e.key==='ArrowRight'||e.key==='d')move(12,0)});
 </script></body></html>
