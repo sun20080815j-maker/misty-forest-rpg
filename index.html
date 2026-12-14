@@ -401,6 +401,7 @@ r(x+2,y+12,12,18,'#285b39');r(x+22,y+10,14,20,'#285b39');r(x+7,y+5,24,26,'#356b4
 r(x+12,y,19,23,'#477d49');r(x+4,y+8,17,18,'#3c7544');r(x+22,y+5,13,19,'#3b7142');
 r(x+8,y+7,9,7,'#78a957');r(x+19,y+3,8,6,'#82ad59');r(x+25,y+14,7,6,'#79a451');r(x+3,y+18,7,6,'#4a8448');
 r(x+12,y+14,4,3,'#a1c56b');r(x+27,y+10,3,3,'#a1c56b');r(x+17,y+20,3,3,'#2c603b');
+const leafT=Date.now()/520+x*.13+y*.07,leafShift=Math.sin(leafT)*1.4;r(x+7+leafShift,y+11,3,2,'#9ac36a');r(x+24-leafShift,y+7,3,2,'#91b960');
 }
 for(let y=0;y<400;y+=72){tree(72,y);tree(550,y+14)}for(let x=145;x<500;x+=76){tree(x,0);tree(x+20,330)}
 /* 林地蕨叶与树根旁的阴影，使用固定分布保持地图稳定 */
@@ -422,7 +423,7 @@ r(382,150,5,23,'#725039');r(377,145,15,8,'#f6cf73');r(380,139,9,8,'#ffe7a0');
 for(let i=0;i<10;i++){let x=40+i*59,y=40+(i*37)%310;r(x,y,3,3,'#fff0a0')}
 gatherSpots.forEach(p=>{if(!p.taken){r(p.x-5,p.y-3,10,7,p.type==='seed'?'#b8f3d5':'#9dc9ef');r(p.x-2,p.y-7,4,4,'#fff4bd');r(p.x-1,p.y-11,2,3,'#fff8d9')}})
 /* NPC待机动画：轻微呼吸起伏，偶尔眨眼；对话打开时有更明显的说话动作 */
-const npcAnimTime=Date.now()/1000,npcBlink=(npcAnimTime%4.7)<.16,npcTalking=!$('npcDialog').classList.contains('hidden'),npcBob=Math.sin(npcAnimTime*2.2)*1.15+(npcTalking?Math.sin(npcAnimTime*12)*.8:0);
+const npcAnimTime=Date.now()/1000,npcDialogOpen=!$('npcDialog').classList.contains('hidden'),npcTalkingErin=npcDialogOpen&&activeNpcDialog==='erin',npcTalkingWitch=npcDialogOpen&&activeNpcDialog==='witch',npcBlinkErin=(npcAnimTime%4.7)<.16,npcBlinkWitch=((npcAnimTime+1.9)%5.3)<.16,npcBob=Math.sin(npcAnimTime*2.2)*1.15+((npcTalkingErin||npcTalkingWitch)?Math.sin(npcAnimTime*12)*.8:0);
 c.save();c.translate(0,npcBob);
 /* 精灵艾琳：浅色长发、尖耳、叶纹斗篷与萤光饰物 */
 r(134,151,23,4,'#46613b');
@@ -450,8 +451,10 @@ r(484,119,4,3,'#7d6790');r(502,119,4,3,'#7d6790');r(488,115,3,5,'#76618b');r(495
 r(485,139,3,9,'#8c72a0');r(499,139,3,9,'#8c72a0');r(490,146,9,2,'#d2b17b');r(493,148,3,3,'#e8d49a');
 /* 微小的精灵萤火与魔女法杖星点 */
 r(128,132,2,2,'#fff0a0');r(159,145,2,2,'#e6f5bd');r(478,130,2,2,'#e8d9ff');r(507,119,2,2,'#f4df9b');
-if(npcBlink){r(143,138,4,2,'#efc99e');r(148,138,4,2,'#efc99e');r(491,130,3,2,'#efc49a');r(497,130,3,2,'#efc49a')}
-if(npcTalking){const mouthY=Date.now()%220<110?141:140;r(144,mouthY,5,2,'#9c5f60');r(494,mouthY-7,4,2,'#9c5f60')}
+if(npcBlinkErin){r(143,138,4,2,'#efc99e');r(148,138,4,2,'#efc99e')}
+if(npcBlinkWitch){r(491,130,3,2,'#efc49a');r(497,130,3,2,'#efc49a')}
+if(npcTalkingErin){const mouthY=Date.now()%220<110?141:140;r(144,mouthY,5,2,'#9c5f60')}
+if(npcTalkingWitch){const mouthY=Date.now()%220<110?134:133;r(494,mouthY,4,2,'#9c5f60')}
 function npcTag(label,x,y,color){c.font='11px sans-serif';const w=c.measureText(label).width+12;r(x-w/2,y-13,w,16,'#14231ddd');c.strokeStyle=color;c.strokeRect(x-w/2,y-13,w,16);c.fillStyle='#f5e9c7';c.textAlign='center';c.fillText(label,x,y-2);c.textAlign='start'}
 npcTag('艾琳',145,128,'#8bd5b4');npcTag('莉薇娅',492,116,'#c7b7d8');
 c.restore();
@@ -836,9 +839,10 @@ window.addEventListener('blur',resetJoystick);window.addEventListener('pagehide'
 
 let moveHoldTimer=null;function stopHeldMove(){if(moveHoldTimer){clearInterval(moveHoldTimer);moveHoldTimer=null}}document.querySelectorAll('[data-move]').forEach(b=>{const v={up:[0,-18],down:[0,18],left:[-18,0],right:[18,0]}[b.dataset.move];b.addEventListener('pointerdown',e=>{e.preventDefault();stopHeldMove();move(...v);moveHoldTimer=setInterval(()=>move(...v),115)});b.addEventListener('contextmenu',e=>e.preventDefault())});document.addEventListener('pointerup',stopHeldMove);document.addEventListener('pointercancel',stopHeldMove);window.addEventListener('blur',stopHeldMove);window.addEventListener('pagehide',()=>{saveGame(true);if(ambienceTimer){clearInterval(ambienceTimer);ambienceTimer=null}});$('continueGame').onclick=loadGame;refreshContinueButton();
 function updateQuest(){scheduleSave();const status=$('questStatus');if(seedQuest.complete){status.textContent='已完成：萤光种子 ×3 · 奖励：经验与药水';$('questBar').style.width='100%';return}if(!seedQuest.active){status.textContent='尚未接取任务。与精灵艾琳交谈即可接取。';$('questBar').style.width='0%';return}status.textContent='收集萤光种子：'+seedQuest.seeds+'/3';$('questBar').style.width=(seedQuest.seeds/3*100)+'%';scheduleSave()}
-function closeNpcDialog(){$('npcDialog').classList.add('hidden')}
+let activeNpcDialog=null;
+function closeNpcDialog(){activeNpcDialog=null;$('npcDialog').classList.add('hidden')}
 function openNpcDialog(which){
- if(!hero||enemy)return;
+ if(!hero||enemy)return;activeNpcDialog=which;
  const erin=which==='erin';$('npcDialogName').textContent=erin?'精灵艾琳':'魔女莉薇娅';$('npcPortrait').textContent=erin?'🧝‍♀️':'🧙‍♀️';$('npcDialogRole').textContent=erin?'遗迹旁的精灵守望者':'木屋中的森林魔女';
  let line,action;
  if(erin){line=seedQuest.complete?'艾琳：森林又重新亮起来了。谢谢你，愿星火指引你的道路。':seedQuest.active?(seedQuest.seeds>=3?'艾琳：你已经找齐三枚萤光种子了。请把它们交给我。':'艾琳：发光苔藓附近还能找到萤光种子。你已经找到 '+seedQuest.seeds+'/3 枚了。'):'艾琳：你好，旅行者。森林的微光正在消失。能帮我找回三枚萤光种子吗？';action=seedQuest.complete?'再次交谈':seedQuest.active&&seedQuest.seeds>=3?'交付萤光种子并领取奖励':seedQuest.active?'询问任务进度':'接受委托：寻找萤光种子'}
