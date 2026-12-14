@@ -39,25 +39,14 @@ test('Android portrait touch emulation: joystick drag, NPC interaction and HUD',
     const el = document.getElementById('mobileJoystick');
     const box = el.getBoundingClientRect();
     const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
-    const makeTouch = (x, y) => new Touch({
-      identifier: 17, target: el, clientX: x, clientY: y,
-      pageX: x, pageY: y, screenX: x, screenY: y
+    const pointer = (type, x, y) => new PointerEvent(type, {
+      bubbles: true, cancelable: true, pointerId: 17,
+      pointerType: 'touch', isPrimary: true, clientX: x, clientY: y
     });
-    const start = makeTouch(cx, cy);
-    el.dispatchEvent(new TouchEvent('touchstart', {
-      bubbles: true, cancelable: true, touches: [start],
-      targetTouches: [start], changedTouches: [start]
-    }));
-    const moved = makeTouch(cx + 30, cy + 8);
-    window.dispatchEvent(new TouchEvent('touchmove', {
-      bubbles: true, cancelable: true, touches: [moved],
-      targetTouches: [moved], changedTouches: [moved]
-    }));
+    el.dispatchEvent(pointer('pointerdown', cx, cy));
+    window.dispatchEvent(pointer('pointermove', cx + 30, cy + 8));
     await new Promise(resolve => setTimeout(resolve, 850));
-    window.dispatchEvent(new TouchEvent('touchend', {
-      bubbles: true, cancelable: true, touches: [],
-      targetTouches: [], changedTouches: [moved]
-    }));
+    window.dispatchEvent(pointer('pointerup', cx + 30, cy + 8));
   });
   await page.waitForTimeout(600);
   const after = await page.evaluate(() => JSON.parse(localStorage.getItem('mistyForestSave') || 'null'));

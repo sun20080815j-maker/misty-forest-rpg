@@ -1141,26 +1141,21 @@ if(joystick){
  joystick.style.touchAction='none';
  joystick.addEventListener('contextmenu',e=>e.preventDefault());
  joystick.addEventListener('dragstart',e=>e.preventDefault());
- joystick.addEventListener('touchstart',e=>{
-  if(joystickTouchId!==null)return;
-  e.preventDefault();const t=e.changedTouches[0];joystickTouchId=t.identifier;
-  initFootstepAudio();joystick.classList.add('is-active');updateJoystickPoint(t.clientX,t.clientY);startJoystickLoop();
- },{passive:false});
- window.addEventListener('touchmove',e=>{
-  if(joystickTouchId===null)return;
-  for(const t of e.changedTouches)if(t.identifier===joystickTouchId){e.preventDefault();updateJoystickPoint(t.clientX,t.clientY);break}
- },{passive:false});
- const endJoystickTouch=e=>{for(const t of e.changedTouches)if(t.identifier===joystickTouchId){resetJoystick();break}};
- window.addEventListener('touchend',endJoystickTouch);window.addEventListener('touchcancel',endJoystickTouch);
+ // 统一使用 Pointer Events，避免 Android 上 touch 与 pointer 双路径竞争
  joystick.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='touch'||joystickPointer!==null)return;
-  e.preventDefault();joystickPointer=e.pointerId;initFootstepAudio();joystick.classList.add('is-active');
+  if(joystickPointer!==null)return;
+  e.preventDefault();joystickPointer=e.pointerId;joystickTouchId=null;
+  initFootstepAudio();joystick.classList.add('is-active');
   try{joystick.setPointerCapture(e.pointerId)}catch(_){}
   updateJoystickPoint(e.clientX,e.clientY);startJoystickLoop();
  },{passive:false});
- window.addEventListener('pointermove',e=>{if(e.pointerId===joystickPointer){e.preventDefault();updateJoystickPoint(e.clientX,e.clientY)}},{passive:false});
- window.addEventListener('pointerup',e=>{if(e.pointerId===joystickPointer)resetJoystick()});
- window.addEventListener('pointercancel',e=>{if(e.pointerId===joystickPointer)resetJoystick()});
+ window.addEventListener('pointermove',e=>{
+  if(e.pointerId===joystickPointer){e.preventDefault();updateJoystickPoint(e.clientX,e.clientY)}
+ },{passive:false});
+ const endJoystickPointer=e=>{if(e.pointerId===joystickPointer)resetJoystick()};
+ window.addEventListener('pointerup',endJoystickPointer);
+ window.addEventListener('pointercancel',endJoystickPointer);
+ joystick.addEventListener('lostpointercapture',e=>{if(e.pointerId===joystickPointer)resetJoystick()});
 }
 window.addEventListener('blur',resetJoystick);window.addEventListener('pagehide',resetJoystick);
 
