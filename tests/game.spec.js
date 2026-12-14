@@ -35,7 +35,7 @@ test('Android portrait touch emulation: joystick drag, NPC interaction and HUD',
   const joystick = page.locator('#mobileJoystick');
   await expect(joystick).toBeVisible();
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('mistyForestSave') || 'null'));
-  const diagnostics = await page.evaluate(async () => {
+  await page.evaluate(async () => {
     const el = document.getElementById('mobileJoystick');
     const box = el.getBoundingClientRect();
     const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
@@ -44,34 +44,31 @@ test('Android portrait touch emulation: joystick drag, NPC interaction and HUD',
       pointerType: 'touch', isPrimary: true, clientX: x, clientY: y
     });
     el.dispatchEvent(pointer('pointerdown', cx, cy));
-    const afterDown = { active: joystickPointer, vector: { ...joystickVector }, hero: { x: hero.x, y: hero.y } };
     window.dispatchEvent(pointer('pointermove', cx + 30, cy + 8));
-    const afterMove = { active: joystickPointer, vector: { ...joystickVector }, hero: { x: hero.x, y: hero.y } };
     await new Promise(resolve => setTimeout(resolve, 850));
-    const afterWait = { active: joystickPointer, vector: { ...joystickVector }, current: { ...joystickCurrent }, hero: { x: hero.x, y: hero.y } };
     window.dispatchEvent(pointer('pointerup', cx + 30, cy + 8));
-    return { afterDown, afterMove, afterWait };
   });
-  console.log('pointer diagnostics', diagnostics);
   await page.waitForTimeout(600);
   const after = await page.evaluate(() => { saveGame(true); return { saved: JSON.parse(localStorage.getItem('mistyForestSave') || 'null'), live: { x: hero.x, y: hero.y } }; });
   expect(before).not.toBeNull();
   expect(after.saved).not.toBeNull();
   expect(Math.hypot(after.live.x - before.hero.x, after.live.y - before.hero.y)).toBeGreaterThan(10);
-  console.log('portrait: joystick moved player', before.hero.x, before.hero.y, after.live);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBeFalsy();
 
   // Put the avatar beside the elf to deterministically exercise the touch button.
   await page.evaluate(() => { hero.x = 145; hero.y = 135; draw(); });
-  console.log('portrait: moved avatar beside elf for interaction check');
   const talk = page.locator('#npcInteract');
   await expect(talk).toBeVisible();
   await expect(talk).toBeEnabled();
-  await talk.click({ force: true });
+  await talk.tap();
   await expect(page.locator('#npcDialog')).toBeVisible();
-  console.log('portrait: NPC dialog opened');
   await expect(page.locator('#npcDialogName')).toContainText('艾琳');
+  await page.locator('#npcDialogClose').tap();
+  await page.locator('#openTasks').tap();
+  await expect(page.locator('#taskOverlay')).toBeVisible();
+  await page.locator('#closeTasks').tap();
+  await expect(page.locator('#taskOverlay')).toBeHidden();
   expect(errors).toEqual([]);
   await context.close();
 });
@@ -100,6 +97,12 @@ test('Android landscape emulation: game fills viewport and touch controls stay o
   expect(controls.every(item => item.inside), JSON.stringify(controls)).toBeTruthy();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBeFalsy();
+  await page.evaluate(() => { enemy = { name: '模拟木桩', hp: 100, max: 100, atk: 1, boss: false, turns: 0 }; updateEnemyDisplay(); updateCombatButtons(); });
+  await expect(page.locator('#attack')).toBeEnabled();
+  await page.locator('#attack').tap();
+  const hit = await page.evaluate(() => ({ hp: enemy.hp, animation: combatMotion.player && combatMotion.player.kind }));
+  expect(hit.hp).toBeLessThan(100);
+  expect(hit.animation).toBe('sword');
   expect(errors).toEqual([]);
   await context.close();
 });
