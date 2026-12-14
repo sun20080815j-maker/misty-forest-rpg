@@ -49,7 +49,7 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
 .bag-items{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.bag-item{font-size:12px;padding:6px 9px;border:1px solid #76634b;background:#332f29;color:#f0dfbd;border-radius:5px;cursor:pointer}.bag-item:active{transform:translateY(1px);background:#514431}.bag-detail{margin-top:8px;padding:8px;background:#252820;border-left:3px solid #a88a56;border-radius:3px;font-size:12px;line-height:1.6;min-height:38px}
 /* Landscape-first mobile RPG presentation */
 .mobile-hud-actions{display:flex;gap:6px;align-items:center}
-#npcInteract{background:#6d552f;border-color:#e4c16f;color:#fff2cf;font-weight:700;min-height:38px;box-shadow:0 0 12px #e2c16b55}
+#npcInteract{position:relative;z-index:2000;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;background:#6d552f;border:2px solid #e4c16f;color:#fff2cf;font-weight:700;min-height:44px;min-width:112px;padding:9px 12px;box-shadow:0 0 12px #e2c16b55}
 #npcInteract[hidden]{display:none!important}
 .npc-nearby-pulse{animation:npcPulse 1.3s ease-in-out infinite}
 .npc-dialog{position:fixed;inset:0;z-index:1200;background:#050a0bdc;display:flex;align-items:center;justify-content:center;padding:16px;touch-action:pan-y}.npc-dialog.hidden{display:none!important}
@@ -707,11 +707,11 @@ function move(dx,dy){
  hero.facing=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
  draw();
 }
-function nearNpc(x,y){return !!hero&&!insideSecretGrove&&Math.hypot(hero.x-x,hero.y-y)<104}
+function nearNpc(x,y){return !!hero&&!insideSecretGrove&&Math.hypot(hero.x-x,hero.y-y)<124}
 function updateNearbyHint(){
  const hint=$('nearbyHint');if(!hint)return;
  const interaction=$('npcInteract'),erinDistance=hero?Math.hypot(hero.x-145,hero.y-135):999,witchDistance=hero?Math.hypot(hero.x-492,hero.y-136):999;
- const npcClose=!insideSecretGrove&&!enemy&&Math.min(erinDistance,witchDistance)<104;
+ const npcClose=!insideSecretGrove&&!enemy&&Math.min(erinDistance,witchDistance)<124;
  if(interaction){interaction.hidden=!hero||insideSecretGrove||!npcClose||!!enemy;interaction.disabled=!npcClose||!!enemy;interaction.textContent=erinDistance<=witchDistance?'💬 与精灵艾琳交谈':'💬 与魔女莉薇娅交谈';interaction.classList.toggle('npc-nearby-pulse',npcClose);}
  $('secretGate').disabled=!hero||(!insideSecretGrove&&Math.hypot(hero.x-205,hero.y-300)>48);
  $('secretGate').textContent=insideSecretGrove?'离开月影秘境':'调查古树根';
@@ -828,22 +828,23 @@ function openNpcDialog(which){
  if(erin){line=seedQuest.complete?'艾琳：森林又重新亮起来了。谢谢你，愿星火指引你的道路。':seedQuest.active?(seedQuest.seeds>=3?'艾琳：你已经找齐三枚萤光种子了。请把它们交给我。':'艾琳：发光苔藓附近还能找到萤光种子。你已经找到 '+seedQuest.seeds+'/3 枚了。'):'艾琳：你好，旅行者。森林的微光正在消失。能帮我找回三枚萤光种子吗？';action=seedQuest.complete?'再次交谈':seedQuest.active&&seedQuest.seeds>=3?'交付萤光种子并领取奖励':seedQuest.active?'询问任务进度':'接受委托：寻找萤光种子'}
  else{line=!witchBlessing?'莉薇娅：雾气会迷惑方向，却也会替勇敢的人藏起礼物。先收下我的祝福吧。':witchQuest.complete?'莉薇娅：月光仍在森林深处流淌。愿护符守护你的旅程。':witchQuest.active?(witchQuest.herbs>=2?'莉薇娅：你找到了足够的月光草。把它们交给我吧。':'莉薇娅：月光草只在夜色中散发淡蓝色微光。你已找到 '+witchQuest.herbs+'/2 株。'):'莉薇娅：我需要两株月光草调制驱雾药剂。你愿意帮忙吗？';action=!witchBlessing?'接受魔女祝福':witchQuest.complete?'再次交谈':witchQuest.active&&witchQuest.herbs>=2?'交付月光草并领取奖励':witchQuest.active?'询问任务进度':'接受委托：寻找月光草'}
  $('npcDialogText').textContent=line;const choices=$('npcDialogChoices');choices.innerHTML='';
- const act=document.createElement('button');act.className='primary';act.textContent=action;act.onclick=()=>{(erin?$('talk'):$('witch')).click();closeNpcDialog()};
+ const act=document.createElement('button');act.className='primary';act.type='button';act.textContent=action;act.onclick=()=>{(erin?$('talk'):$('witch')).click();openNpcDialog(which)};
  const leave=document.createElement('button');leave.textContent='稍后再说';leave.onclick=closeNpcDialog;choices.append(act,leave);$('npcDialog').classList.remove('hidden');
 }
 let npcTouchHandledAt=0;
 function triggerNpcInteraction(){
- if(!hero||enemy)return;
+ if(!hero){log('先进入森林，再寻找附近的居民。');return}
+ if(enemy){log('战斗中无法交谈，先解决眼前的敌人。');return}
+ if(insideSecretGrove){log('这里没有可以交谈的居民。');return}
  const erinDistance=Math.hypot(hero.x-145,hero.y-135),witchDistance=Math.hypot(hero.x-492,hero.y-136);
  const nearest=erinDistance<=witchDistance?'erin':'witch';
  const distance=Math.min(erinDistance,witchDistance);
- if(insideSecretGrove||distance>=104){log('再靠近一点，才能与这位居民交谈。');return}
+ if(distance>=124){log('再靠近一点，走到居民身边后再交谈。');return}
  openNpcDialog(nearest);
 }
-$('npcInteract').addEventListener('pointerup',e=>{
- if(e.pointerType==='touch'){e.preventDefault();npcTouchHandledAt=Date.now();triggerNpcInteraction()}
-});
-$('npcInteract').onclick=()=>{if(Date.now()-npcTouchHandledAt<500)return;triggerNpcInteraction()};
+const npcButton=$('npcInteract');
+npcButton.addEventListener('pointerdown',e=>e.stopPropagation());
+npcButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();triggerNpcInteraction()});
 $('npcDialogClose').onclick=closeNpcDialog;$('npcDialog').addEventListener('click',e=>{if(e.target===$('npcDialog'))closeNpcDialog()});
 $('talk').onclick=()=>{if(!hero)return;if(!nearNpc(145,135)){log('艾琳在遗迹旁边，继续向她靠近后点击交谈。');return}if(seedQuest.complete){log('艾琳：谢谢你，森林的微光重新亮起来了！');return}if(!seedQuest.active){seedQuest.active=true;log('艾琳：请帮我找回三枚萤光种子。它们藏在森林的发光苔藓附近。');log('已接取任务：萤光种子。');updateQuest()}else if(seedQuest.seeds>=3){seedQuest.complete=true;hero.xp+=25;potions++;log('艾琳：你做到了！这是给你的谢礼。获得 25 点经验和 1 瓶生命药水。');while(hero.xp>=hero.lv*20){hero.xp-=hero.lv*20;hero.lv++;hero.max+=12;hero.hp=hero.max;log('✨ 升级！现在是 Lv.'+hero.lv)}stats();updateQuest()}else{log('艾琳：还差 '+(3-seedQuest.seeds)+' 枚萤光种子，继续在发光苔藓附近找找吧。')} $('place').textContent='迷雾林地 · 精灵艾琳的指引'};
 function updateWitchQuest(){scheduleSave();const status=$('witchQuestStatus');if(witchQuest.complete){status.textContent='已完成：月光草 ×2 · 获得魔女护符';$('witchQuestBar').style.width='100%';return}if(!witchQuest.active){status.textContent='尚未接取。拜访莉薇娅，听听她的新请求。';$('witchQuestBar').style.width='0%';return}status.textContent='收集月光草：'+witchQuest.herbs+'/2';$('witchQuestBar').style.width=(witchQuest.herbs/2*100)+'%';scheduleSave()}
