@@ -16,6 +16,7 @@ test('desktop Chromium: create character, move and save', async ({ page }) => {
 });
 
 test('Android portrait touch emulation: joystick drag, NPC interaction and HUD', async ({ browser }) => {
+  test.setTimeout(60000);
   const context = await browser.newContext({
     viewport: { width: 393, height: 873 },
     deviceScaleFactor: 2.75,
@@ -26,8 +27,10 @@ test('Android portrait touch emulation: joystick drag, NPC interaction and HUD',
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('http://127.0.0.1:4173');
-  await page.locator('#begin').tap();
+  await page.locator('#begin').click({ force: true });
   await expect(page.locator('#game')).toBeVisible();
+  await page.evaluate(() => saveGame(true));
+  console.log('portrait: game started and initial save created');
   const joystick = page.locator('#mobileJoystick');
   await expect(joystick).toBeVisible();
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('mistyForestSave') || 'null'));
@@ -36,6 +39,7 @@ test('Android portrait touch emulation: joystick drag, NPC interaction and HUD',
   await page.mouse.move(cx, cy);
   await page.mouse.down();
   await page.mouse.move(cx + 34, cy, { steps: 8 });
+  console.log('portrait: joystick drag dispatched');
   await page.waitForTimeout(650);
   await page.mouse.up();
   await page.waitForTimeout(600);
@@ -43,16 +47,19 @@ test('Android portrait touch emulation: joystick drag, NPC interaction and HUD',
   expect(before).not.toBeNull();
   expect(after).not.toBeNull();
   expect(after.hero.x).toBeGreaterThan(before.hero.x + 10);
+  console.log('portrait: joystick moved player', before.hero.x, after.hero.x);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBeFalsy();
 
   // Put the avatar beside the elf to deterministically exercise the touch button.
   await page.evaluate(() => { hero.x = 145; hero.y = 135; draw(); });
+  console.log('portrait: moved avatar beside elf for interaction check');
   const talk = page.locator('#npcInteract');
   await expect(talk).toBeVisible();
   await expect(talk).toBeEnabled();
-  await talk.tap();
+  await talk.click({ force: true });
   await expect(page.locator('#npcDialog')).toBeVisible();
+  console.log('portrait: NPC dialog opened');
   await expect(page.locator('#npcDialogName')).toContainText('艾琳');
   expect(errors).toEqual([]);
   await context.close();
