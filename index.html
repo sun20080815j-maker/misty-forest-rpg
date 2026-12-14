@@ -102,7 +102,7 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
 }
 
 /* True landscape HUD for touch devices: independent of CSS viewport width */
-@media (orientation:landscape) and (pointer:coarse){
+@media (orientation:landscape){
  html,body{width:100%;height:100%;min-height:0;margin:0;padding:0!important;overflow:hidden;overscroll-behavior:none}
  #app{width:100vw;max-width:none;height:100dvh;margin:0;padding:0;overflow:hidden}
  #game{position:relative;width:100vw;height:100dvh;min-height:0;overflow:hidden}
@@ -142,10 +142,10 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
 
 
 /* Landscape character-creation screen: art on the left, compact form on the right */
-@media (orientation:landscape) and (pointer:coarse){
+@media (orientation:landscape){
  body{width:100vw;height:100dvh;min-height:0;overflow:hidden;padding:0!important;background:#0b1714}
  #app{width:100vw;max-width:none;height:100dvh;margin:0;padding:0;overflow:hidden}
- #app>header.top{display:none!important}
+ header.top,#app>header.top{display:none!important}
  #start:not(.hidden){
   position:fixed;inset:0;z-index:5;
   width:100vw;height:100dvh;max-width:none;max-height:none;
@@ -156,10 +156,12 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
   background:linear-gradient(90deg,#0b171400 0%,#0b171455 43%,#0b1714f5 57%,#0b1714 100%);
  }
  #titleScene{
-  position:absolute;z-index:-1;left:0;top:0;
+  position:absolute;z-index:0;left:0;top:0;
   width:58vw;height:100dvh;max-width:none;max-height:none;
-  margin:0;border:0;border-radius:0;object-fit:cover;
+  margin:0;border:0;border-radius:0;object-fit:cover;pointer-events:none;
  }
+ #start:not(.hidden)>:not(#titleScene){position:relative;z-index:1}
+ #start:not(.hidden){isolation:isolate}
  #start h1{font-size:clamp(25px,5vh,42px);margin:2px 0;color:#efd28d}
  #start>p{max-width:360px;margin:2px 0 8px;font-size:clamp(11px,2.2vh,15px);line-height:1.55}
  #start h2{font-size:clamp(15px,3vh,21px);margin:4px 0}
@@ -171,7 +173,7 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
  #start .primary{min-width:132px}
 }
 /* Keep the actual play screen fitted to landscape viewport */
-@media (orientation:landscape) and (pointer:coarse){
+@media (orientation:landscape){
  #game:not(.hidden){position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden}
  #game>.layout{top:0}
 }
