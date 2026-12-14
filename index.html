@@ -220,6 +220,22 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
  #mobileJoystick{touch-action:none!important}
  #mobileJoystick .joy-knob{transition:transform 35ms linear;will-change:transform}
 }
+
+/* Final mobile landscape polish: compact contextual action strip */
+@media (orientation:landscape) and (pointer:coarse){
+ #game>.top{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+ #game>.top .mobile-hud-actions{gap:4px}
+ #game>.top .hud-icon{min-height:34px;padding:5px 8px;font-size:10px}
+ #world~.row{bottom:max(7px,env(safe-area-inset-bottom));width:min(48vw,520px);max-width:48vw;min-height:32px;height:auto;max-height:38px;padding:3px 5px;gap:3px;justify-content:center;background:#0b1917e8;border-color:#718c7b66}
+ #world~.row button{min-height:25px;padding:4px 6px;font-size:9px;line-height:1.1}
+ #world~.row button:disabled{display:none!important}
+ #world~.row #explore,#world~.row #talk,#world~.row #witch{display:none!important}
+ #world~.row #weatherStatus{display:none!important}
+ #npcInteract{min-height:36px;min-width:0;padding:5px 8px;font-size:10px;max-width:clamp(104px,22vw,180px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #npcInteract.is-pressed{filter:brightness(1.25);transform:scale(.97)}
+ #mobileJoystick{bottom:max(12px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left))}
+ #attack,#skill,#potion{bottom:max(14px,env(safe-area-inset-bottom))}
+}
 </style></head><body><div id="app">
 <header class="top"><div class="brand">✦ 雾隐森林 <span class="muted">/ 遗失的星火</span></div><div class="row"><select id="musicTrack" aria-label="选择背景音乐"><option value="oath">迷雾中的誓言</option><option value="fire">星火反击</option><option value="epic">星火反击·史诗交响</option></select><button id="sound">♫ 音乐：关闭</button></div></header>
 <section id="start" class="panel"><canvas id="titleScene" width="960" height="720" aria-label="像素风森林营地"></canvas><h1>雾隐森林</h1><p class="muted">古老的森林正在苏醒。星火熄灭之后，你听见了远方的呼唤。</p>
@@ -447,6 +463,8 @@ r(491,139,3,3,'#e8ca79');r(494,139,3,3,'#f4e6a0');r(499,128,3,17,'#c7b7d8');r(50
 r(492,130,2,2,'#49352f');r(498,130,2,2,'#49352f');r(494,134,4,1,'#b97978');
 c.restore();
 /* NPC 服装与面部细节 */
+r(136,134,3,2,'#6f9c72');r(153,134,3,2,'#6f9c72');r(139,133,2,2,'#f4f0d2');r(150,133,2,2,'#f4f0d2');r(139,143,2,6,'#d6f1c7');r(151,143,2,6,'#d6f1c7');r(142,150,2,4,'#4d7358');r(148,150,2,4,'#4d7358');
+r(483,124,3,3,'#40374e');r(500,124,3,3,'#40374e');r(490,127,2,2,'#f3d7b8');r(497,127,2,2,'#f3d7b8');r(488,137,3,8,'#8d75a3');r(499,137,3,8,'#8d75a3');r(490,151,3,3,'#c7b5d8');r(497,151,3,3,'#c7b5d8');
 r(140,135,2,2,'#fff4df');r(151,135,2,2,'#fff4df');r(143,139,2,2,'#4a382f');r(149,139,2,2,'#4a382f');
 r(137,132,4,5,'#f2d9ae');r(151,132,4,5,'#f2d9ae');r(140,126,3,5,'#d8c28b');r(147,125,3,6,'#e4d3a0');
 r(137,144,3,9,'#76a985');r(151,144,3,9,'#76a985');r(141,149,7,2,'#e5f1c4');r(143,152,3,3,'#76563e');
@@ -572,7 +590,7 @@ function drawRoamingWildlife(c,r){
    r(p.x-6,bodyY+4,3,3,'#244032');r(p.x+3,bodyY+4,3,3,'#244032');
    r(p.x-5,bodyY+4,1,1,'#f5e9bd');r(p.x+4,bodyY+4,1,1,'#f5e9bd');
    r(p.x-4,bodyY+9,8,2,'#355b43');r(p.x-7,bodyY+10,3,2,'#355b43');r(p.x+4,bodyY+10,3,2,'#355b43');
-   r(p.x-5,bodyY-1,3,2,'#a9d77b');r(p.x+3,bodyY-2,2,2,'#a9d77b');
+   r(p.x-5,bodyY-1,3,2,'#a9d77b');r(p.x+3,bodyY-2,2,2,'#a9d77b');r(p.x-8,bodyY+1,2,4,'#9bc77a');r(p.x+6,bodyY+1,2,4,'#9bc77a');r(p.x-3,bodyY-4,3,2,'#d5efaa');r(p.x+3,bodyY-3,2,2,'#d5efaa');
   }else if(w.name==='迷途狼'){
    const run=near?stride:Math.sin(t*5),bodyBob=Math.abs(run)*1.2;
    r(p.x-10,p.y-7-bodyBob,21,10,'#514438');r(p.x-7,p.y-9-bodyBob,14,4,'#75614b');
@@ -583,7 +601,7 @@ function drawRoamingWildlife(c,r){
    r(p.x-8+run*2,p.y+2-bodyBob,4,8,'#382f29');r(p.x-2-run*2,p.y+2-bodyBob,4,8,'#49392f');
    r(p.x+5+run*2,p.y+2-bodyBob,4,8,'#382f29');r(p.x+9-run*2,p.y+2-bodyBob,4,8,'#49392f');
    r(p.x-13,p.y-5-bodyBob,5,3,'#514438');r(p.x-17,p.y-8-bodyBob,5,2,'#75614b');
-   r(p.x+look*9,p.y-3-bodyBob,2,2,'#c6a06c');
+   r(p.x+look*9,p.y-3-bodyBob,2,2,'#c6a06c');r(p.x+look*15,p.y-5-bodyBob,3,2,'#d0b48c');r(p.x+look*17,p.y-3-bodyBob,2,2,'#302b29');r(p.x-13,p.y-1-bodyBob,4,2,'#8a7157');r(p.x-8,p.y+8-bodyBob,4,2,'#9a8264');
   }else{
    const sway=Math.sin(t*2.7)*2.2,reach=near?Math.sin(t*6)*3:Math.sin(t*2.1)*1.5,rootLift=Math.max(0,Math.sin(t*2.4))*2;
    r(p.x-6,p.y-13,12,21,'#594832');r(p.x-9,p.y-21,18,13,'#6d8750');r(p.x-13,p.y-24,10,9,'#476344');r(p.x+4,p.y-26,11,11,'#476344');
@@ -594,7 +612,7 @@ function drawRoamingWildlife(c,r){
    r(p.x-4,p.y-18,1,2,'#292b25');r(p.x+4,p.y-18,1,2,'#292b25');
    r(p.x-3,p.y-12,6,2,'#332e27');
    r(p.x-10+reach,p.y+5-rootLift,5,7,'#594832');r(p.x+5-reach,p.y+5-rootLift,5,7,'#594832');
-   r(p.x-14+sway,p.y-22,4,5,'#a1b96a');r(p.x+11-sway,p.y-25,4,5,'#a1b96a');
+   r(p.x-14+sway,p.y-22,4,5,'#a1b96a');r(p.x+11-sway,p.y-25,4,5,'#a1b96a');r(p.x-5,p.y-27,3,2,'#c2d18a');r(p.x+3,p.y-29,3,2,'#c2d18a');r(p.x-2,p.y-10,4,2,'#a58a5e');r(p.x-11+reach,p.y+11-rootLift,3,2,'#c3a36b');r(p.x+8-reach,p.y+11-rootLift,3,2,'#c3a36b');
   }
   if(near){r(p.x-12,p.y-34,24,2,'#d7c68c')}
   c.restore();
@@ -617,6 +635,7 @@ if(hero?.job==='游侠'){r(px-10,py-7,4,8,'#315c49');r(px+7,py-7,4,8,'#315c49');
 else if(hero?.job==='魔法师'){r(px-10-jobSway,py-8,4,10,'#514579');r(px+7+jobSway,py-8,4,10,'#514579');r(px-2,py-4,4,4,'#b9e7ed');r(px-7-jobSway,py+3,4,9,'#514579');r(px+4+jobSway,py+4,4,8,'#514579')}
 else{r(px-10,py-7,4,8,'#9b7950');r(px+7,py-7,4,8,'#9b7950');r(px-2,py-4,4,3,'#c7a66a');if(hero?.moving){r(px-8,py-1,3,7,'#9b7950');r(px+6,py-2,4,7,'#9b7950')}}
 /* 冒险者面部、衣领、腰包和职业装饰 */
+r(px-10,py-17,2,8,'#3c302b');r(px+8,py-17,2,8,'#3c302b');r(px-9,py-9,2,12,'#2d342d');r(px+7,py-9,2,12,'#2d342d');r(px-6,py-6,3,2,'#ffffff33');r(px+3,py-3,3,2,'#ffffff22');r(px-5,py+6,2,3,'#8d7252');r(px+4,py+6,2,3,'#8d7252');
 r(px-8,py-23,5,3,hero?.gender==='女'?'#c18b69':'#76543d');r(px+3,py-23,5,3,hero?.gender==='女'?'#c18b69':'#76543d');
 r(px-7,py-20,5,3,hero?.gender==='女'?'#bd8667':'#75513b');r(px+2,py-20,5,3,hero?.gender==='女'?'#bd8667':'#75513b');
 if((hero?.facing||'down')==='down'){r(px-5,py-15,3,2,'#fff0d0');r(px+3,py-15,3,2,'#fff0d0');r(px-4,py-15,2,2,'#40352f');r(px+4,py-15,2,2,'#40352f')}else if(hero?.facing==='left'){r(px-7,py-15,3,2,'#fff0d0');r(px-6,py-15,2,2,'#40352f')}else if(hero?.facing==='right'){r(px+4,py-15,3,2,'#fff0d0');r(px+4,py-15,2,2,'#40352f')}
@@ -701,7 +720,7 @@ function updateSanity(step){sanityStepCounter+=step;if(sanityStepCounter>=6){san
 let combatFx=[];
 function spawnCombatFx(kind,critical=false){combatFx.push({kind,critical,start:performance.now(),seed:Math.random()*6.28});if(combatFx.length>8)combatFx.shift()}
 function addDamageFloat(value,critical,x,y){damageFloats.push({value,critical,x,y,start:performance.now()});if(damageFloats.length>8)damageFloats.shift()}
-function startAmbience(){if(ambienceTimer)clearInterval(ambienceTimer);ambienceTimer=setInterval(()=>{if(hero&&!$('game').classList.contains('hidden'))draw()},50)}
+function startAmbience(){if(ambienceTimer)clearInterval(ambienceTimer);ambienceTimer=setInterval(()=>{if(hero&&!$('game').classList.contains('hidden'))draw()},33)}
 let saveTimer=null;function scheduleSave(){if(!hero)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveGame(true),450)}
 function refreshContinueButton(){try{const raw=localStorage.getItem('mistyForestSave');const data=raw?JSON.parse(raw):null;if(data&&data.version===1&&data.hero)$('continueGame').classList.remove('hidden');else $('continueGame').classList.add('hidden')}catch(e){$('continueGame').classList.add('hidden')}}
 function saveGame(silent=false){if(!hero){if(!silent)log('请先创建冒险者。');return}try{const data={version:1,hero,potions,seedQuest,witchBlessing,witchQuest,bossDefeated,gatherSpots,shards,weaponLevel,armorLevel,slimeGel,wolfFang,ancientTwig,craftedWeapon,monsterKills,chestOpened,weaponRarity,secretGroveFound,secretRelicTaken,impostorDefeated,hollowMask,watcherDefeated,gazeEye,antlerStagDefeated,antlerShard,sanity,sanityStepCounter,slumberMotherDefeated,daySteps,phantomEventStep,campDiscovered,campLootTaken,shadowEventStep};localStorage.setItem('mistyForestSave',JSON.stringify(data));refreshContinueButton();drawTitleScene();if(!silent)log('进度已保存在这台设备上。')}catch(e){if(!silent)log('保存失败：浏览器可能限制了本地存储。')}}
@@ -925,8 +944,13 @@ function triggerNpcInteraction(){
  openNpcDialog(nearest);
 }
 const npcButton=$('npcInteract');
-npcButton.addEventListener('pointerdown',e=>e.stopPropagation());
-npcButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();triggerNpcInteraction()});
+npcButton.style.touchAction='manipulation';
+const fireNpcInteraction=e=>{if(e){e.preventDefault();e.stopPropagation()}const now=performance.now();if(now-npcTouchHandledAt<420)return;npcTouchHandledAt=now;triggerNpcInteraction()};
+npcButton.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.pointerType==='touch')npcButton.classList.add('is-pressed')},{passive:true});
+npcButton.addEventListener('pointerup',e=>{npcButton.classList.remove('is-pressed');fireNpcInteraction(e)});
+npcButton.addEventListener('pointercancel',()=>npcButton.classList.remove('is-pressed'));
+npcButton.addEventListener('touchend',e=>fireNpcInteraction(e),{passive:false});
+npcButton.addEventListener('click',e=>{if(e.detail===0)fireNpcInteraction(e);else if(performance.now()-npcTouchHandledAt>420)fireNpcInteraction(e)});
 $('npcDialogClose').onclick=closeNpcDialog;$('npcDialog').addEventListener('click',e=>{if(e.target===$('npcDialog'))closeNpcDialog()});
 $('talk').onclick=()=>{if(!hero)return;if(!nearNpc(145,135)){log('艾琳在遗迹旁边，继续向她靠近后点击交谈。');return}if(seedQuest.complete){log('艾琳：谢谢你，森林的微光重新亮起来了！');return}if(!seedQuest.active){seedQuest.active=true;log('艾琳：请帮我找回三枚萤光种子。它们藏在森林的发光苔藓附近。');log('已接取任务：萤光种子。');updateQuest()}else if(seedQuest.seeds>=3){seedQuest.complete=true;hero.xp+=25;potions++;log('艾琳：你做到了！这是给你的谢礼。获得 25 点经验和 1 瓶生命药水。');while(hero.xp>=hero.lv*20){hero.xp-=hero.lv*20;hero.lv++;hero.max+=12;hero.hp=hero.max;log('✨ 升级！现在是 Lv.'+hero.lv)}stats();updateQuest()}else{log('艾琳：还差 '+(3-seedQuest.seeds)+' 枚萤光种子，继续在发光苔藓附近找找吧。')} $('place').textContent='迷雾林地 · 精灵艾琳的指引'};
 function updateWitchQuest(){scheduleSave();const status=$('witchQuestStatus');if(witchQuest.complete){status.textContent='已完成：月光草 ×2 · 获得魔女护符';$('witchQuestBar').style.width='100%';return}if(!witchQuest.active){status.textContent='尚未接取。拜访莉薇娅，听听她的新请求。';$('witchQuestBar').style.width='0%';return}status.textContent='收集月光草：'+witchQuest.herbs+'/2';$('witchQuestBar').style.width=(witchQuest.herbs/2*100)+'%';scheduleSave()}
