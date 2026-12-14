@@ -20,7 +20,7 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
 .controls button{height:48px;padding:0;font-size:20px;touch-action:none}.controls button:nth-child(1){grid-column:2}.controls button:nth-child(2){grid-column:1;grid-row:2}.controls button:nth-child(3){grid-column:2;grid-row:2}.controls button:nth-child(4){grid-column:3;grid-row:2}
 @media(min-width:700px){.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}.layout .panel{margin:0}}
 </style></head><body><div id="app">
-<header class="top"><div class="brand">✦ 雾隐森林 <span class="muted">/ 遗失的星火</span></div><div class="row"><select id="musicTrack" aria-label="选择背景音乐"><option value="oath">迷雾中的誓言</option><option value="fire">星火反击</option></select><button id="sound">♫ 音乐：关闭</button></div></header>
+<header class="top"><div class="brand">✦ 雾隐森林 <span class="muted">/ 遗失的星火</span></div><div class="row"><select id="musicTrack" aria-label="选择背景音乐"><option value="oath">迷雾中的誓言</option><option value="fire">星火反击</option><option value="epic">星火反击·史诗交响</option></select><button id="sound">♫ 音乐：关闭</button></div></header>
 <section id="start" class="panel"><div style="font-size:54px">🌲 ✨ 🌲</div><h1>雾隐森林</h1><p class="muted">古老的森林正在苏醒。星火熄灭之后，你听见了远方的呼唤。</p>
 <h2>创建冒险者</h2><label>名字 <input id="heroName" maxlength="12" value="旅人" style="padding:9px;background:#20332e;color:white;border:1px solid #789486;border-radius:8px;width:130px"></label>
 <div class="row" style="justify-content:center"><label><input type="radio" name="gender" value="女" checked> 女</label><label><input type="radio" name="gender" value="男"> 男</label></div>
@@ -32,7 +32,7 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
 <section class="panel"><h2>✨ 艾琳的委托</h2><div id="questStatus" class="muted">尚未接取任务。与精灵艾琳交谈即可接取。</div><div class="bar"><i id="questBar" style="width:0%;background:#d9bd70"></i></div></section><section class="panel"><h2>🌙 魔女的委托</h2><div id="witchQuestStatus" class="muted">拜访莉薇娅，听听她的新请求。</div><div class="bar"><i id="witchQuestBar" style="width:0%;background:#a98bd0"></i></div></section><section class="panel"><h2>📜 冒险日志</h2><div id="log">你来到了迷雾林地。远处似乎有什么东西在移动……</div></section>
 <section class="panel"><h2>🎒 背包</h2><div id="bag" class="muted">生命药水 ×2 · 旧铁剑 ×1</div></section></aside></div></main>
 </div><script>
-const $=id=>document.getElementById(id);let hero,enemy=null,potions=2,keys={},audioOn=false;let musicContext=null,musicTimer=null,musicNextTime=0,musicStep=0,musicMaster=null,musicNoise=null;
+const $=id=>document.getElementById(id);let hero,enemy=null,potions=2,keys={},audioOn=false,musicOverride=null,bossDefeated=false;let musicContext=null,musicTimer=null,musicNextTime=0,musicStep=0,musicMaster=null,musicNoise=null;
 let seedQuest={active:false,seeds:0,complete:false};let witchBlessing=false;let witchQuest={active:false,herbs:0,complete:false};
 const ctx=$('world').getContext('2d');
 function log(s){$('log').innerHTML=s+'<br>'+ $('log').innerHTML}
@@ -61,9 +61,10 @@ const px=hero?.x||300,py=hero?.y||210;r(px-8,py-22,16,8,'#6d4936');r(px-10,py-15
 c.fillStyle='#fff4d8';c.font='12px sans-serif';c.fillText(hero?.name||'',px-16,py+18);
 }
 function stats(){$('who').textContent=hero.name+' · '+hero.gender;$('classLine').textContent=hero.job+' · Lv.'+hero.lv;$('hpText').textContent=hero.hp+'/'+hero.max;$('hpBar').style.width=(hero.hp/hero.max*100)+'%';$('xpText').textContent=hero.xp+'/'+(hero.lv*20);$('bag').textContent='生命药水 ×'+potions+' · 旧铁剑 ×1'}
-function spawn(){if(enemy)return;enemy={name:['苔藓史莱姆','迷途狼','枯枝妖'][Math.floor(Math.random()*3)],hp:28+hero.lv*7,max:28+hero.lv*7,atk:7+hero.lv*2};$('enemy').textContent=enemy.name+' · 生命 '+enemy.hp+'/'+enemy.max;$('attack').disabled=$('skill').disabled=false;log('⚠️ 一只'+enemy.name+'挡住了去路！');draw()}
+function spawn(){if(enemy)return;enemy={name:['苔藓史莱姆','迷途狼','枯枝妖'][Math.floor(Math.random()*3)],hp:28+hero.lv*7,max:28+hero.lv*7,atk:7+hero.lv*2,boss:false};$('enemy').textContent=enemy.name+' · 生命 '+enemy.hp+'/'+enemy.max;$('attack').disabled=$('skill').disabled=false;log('⚠️ 一只'+enemy.name+'挡住了去路！');draw()}
+function spawnBoss(){if(enemy||bossDefeated)return;const hp=180+hero.lv*24;enemy={name:'腐化古树守卫',hp,max:hp,atk:15+hero.lv*2,boss:true};$('enemy').textContent='👑 '+enemy.name+' · 生命 '+enemy.hp+'/'+enemy.max;$('attack').disabled=$('skill').disabled=false;log('🌑 大地震颤，腐化古树守卫从遗迹深处苏醒！');log('远古的战歌响起——最终试炼开始！');if(audioOn){musicOverride='epic';stopMusic();startMusic()}draw()}
 function hurt(n){hero.hp=Math.max(0,hero.hp-n);if(hero.hp===0){log('你被击倒了，在森林入口醒来，生命恢复一半。');hero.hp=Math.ceil(hero.max/2);enemy=null;$('enemy').textContent='敌人已经离开。';$('attack').disabled=$('skill').disabled=true}stats()}
-function strike(power,label){if(!enemy)return;let d=power+Math.floor(Math.random()*7);enemy.hp=Math.max(0,enemy.hp-d);log(label+'造成 '+d+' 点伤害！');if(enemy.hp===0){log('击败了'+enemy.name+'！获得经验 '+(10+hero.lv*3));hero.xp+=10+hero.lv*3;enemy=null;$('enemy').textContent='战斗胜利！森林暂时恢复了宁静。';$('attack').disabled=$('skill').disabled=true;if(hero.xp>=hero.lv*20){hero.xp-=hero.lv*20;hero.lv++;hero.max+=12;hero.hp=hero.max;log('✨ 升级！现在是 Lv.'+hero.lv)}stats();draw();return}let retaliation=enemy.atk;log(enemy.name+'反击，造成 '+retaliation+' 点伤害。');hurt(retaliation);$('enemy').textContent=enemy.name+' · 生命 '+enemy.hp+'/'+enemy.max;draw()}
+function strike(power,label){if(!enemy)return;let d=power+Math.floor(Math.random()*7);enemy.hp=Math.max(0,enemy.hp-d);log(label+'造成 '+d+' 点伤害！');if(enemy.hp===0){const wasBoss=!!enemy.boss;log('击败了'+enemy.name+'！获得经验 '+(wasBoss?100:10+hero.lv*3));hero.xp+=wasBoss?100:10+hero.lv*3;if(wasBoss){bossDefeated=true;log('✨ 腐化的古树核心恢复了光芒，森林的星火重新燃起！');musicOverride=null;if(audioOn){stopMusic();startMusic()}}enemy=null;$('enemy').textContent='战斗胜利！森林暂时恢复了宁静。';$('attack').disabled=$('skill').disabled=true;if(hero.xp>=hero.lv*20){hero.xp-=hero.lv*20;hero.lv++;hero.max+=12;hero.hp=hero.max;log('✨ 升级！现在是 Lv.'+hero.lv)}stats();draw();return}let retaliation=enemy.atk;log(enemy.name+'反击，造成 '+retaliation+' 点伤害。');hurt(retaliation);$('enemy').textContent=enemy.name+' · 生命 '+enemy.hp+'/'+enemy.max;draw()}
 function move(dx,dy){if(!hero)return;hero.x=Math.max(30,Math.min(610,hero.x+dx));hero.y=Math.max(40,Math.min(370,hero.y+dy));draw()}
 $('begin').onclick=()=>{hero={name:$('heroName').value.trim()||'旅人',gender:document.querySelector('[name=gender]:checked').value,job:$('job').value,hp:100,max:100,lv:1,xp:0,x:300,y:210};if(hero.job==='剑士')hero.power=13;else if(hero.job==='游侠')hero.power=11;else hero.power=10;$('start').classList.add('hidden');$('game').classList.remove('hidden');stats();draw();log('欢迎你，'+hero.name+'。愿星火指引你的道路。')}
 document.querySelectorAll('[data-move]').forEach(b=>{let m=b.dataset.move;b.addEventListener('click',()=>{let v={up:[0,-18],down:[0,18],left:[-18,0],right:[18,0]}[m];move(...v)})});
@@ -71,12 +72,13 @@ function updateQuest(){const status=$('questStatus');if(seedQuest.complete){stat
 $('talk').onclick=()=>{if(!hero)return;if(seedQuest.complete){log('艾琳：谢谢你，森林的微光重新亮起来了！');return}if(!seedQuest.active){seedQuest.active=true;log('艾琳：请帮我找回三枚萤光种子。它们藏在森林的发光苔藓附近。');log('已接取任务：萤光种子。');updateQuest()}else if(seedQuest.seeds>=3){seedQuest.complete=true;hero.xp+=25;potions++;log('艾琳：你做到了！这是给你的谢礼。获得 25 点经验和 1 瓶生命药水。');if(hero.xp>=hero.lv*20){hero.xp-=hero.lv*20;hero.lv++;hero.max+=12;hero.hp=hero.max;log('✨ 升级！现在是 Lv.'+hero.lv)}stats();updateQuest()}else{log('艾琳：还差 '+(3-seedQuest.seeds)+' 枚萤光种子，继续在发光苔藓附近找找吧。')} $('place').textContent='迷雾林地 · 精灵艾琳的指引'};
 function updateWitchQuest(){const status=$('witchQuestStatus');if(witchQuest.complete){status.textContent='已完成：月光草 ×2 · 获得魔女护符';$('witchQuestBar').style.width='100%';return}if(!witchQuest.active){status.textContent='尚未接取。拜访莉薇娅，听听她的新请求。';$('witchQuestBar').style.width='0%';return}status.textContent='收集月光草：'+witchQuest.herbs+'/2';$('witchQuestBar').style.width=(witchQuest.herbs/2*100)+'%'}
 $('witch').onclick=()=>{if(!hero)return;if(!witchBlessing){witchBlessing=true;potions++;hero.hp=Math.min(hero.max,hero.hp+20);log('莉薇娅：森林的雾会迷惑方向，却也会替勇敢的人藏起礼物。拿着这瓶药水吧。');log('获得生命药水 ×1，并恢复 20 点生命。');stats()}else if(witchQuest.complete){log('莉薇娅：愿月光继续照亮你的路。魔女护符会一直保护你。')}else if(!witchQuest.active){witchQuest.active=true;log('莉薇娅：我需要两株月光草调制驱雾药剂。夜色降临时，它们会在森林深处发出淡蓝色微光。');log('已接取支线：寻找月光草。');updateWitchQuest()}else if(witchQuest.herbs>=2){witchQuest.complete=true;hero.xp+=35;hero.max+=5;hero.hp=Math.min(hero.max,hero.hp+25);log('莉薇娅：正是这种清冽的香气！收下我的魔女护符。获得 35 点经验，生命上限 +5，并恢复 25 点生命。');if(hero.xp>=hero.lv*20){hero.xp-=hero.lv*20;hero.lv++;hero.max+=12;hero.hp=hero.max;log('✨ 升级！现在是 Lv.'+hero.lv)}stats();updateWitchQuest()}else{log('莉薇娅：还差 '+(2-witchQuest.herbs)+' 株月光草。去森林里找找吧。')} $('place').textContent='木屋附近 · 魔女莉薇娅'};
-$('explore').onclick=()=>{if(enemy){log('先解决眼前的敌人吧。');return}if(Math.random()<.72)spawn();else{if(seedQuest.active&&!seedQuest.complete&&seedQuest.seeds<3){seedQuest.seeds++;log('✨ 你从发光苔藓中找到了萤光种子！');updateQuest();if(seedQuest.seeds===3)log('三枚种子已集齐，回去找艾琳领取奖励。');}else if(witchQuest.active&&!witchQuest.complete&&witchQuest.herbs<2){witchQuest.herbs++;log('🌙 你采到了一株月光草！');updateWitchQuest();if(witchQuest.herbs===2)log('月光草已经集齐，回去找莉薇娅吧。')}else{log('你发现了发光的苔藓，生命恢复 5 点。');hero.hp=Math.min(hero.max,hero.hp+5);stats()}}};
+$('explore').onclick=()=>{if(enemy){log('先解决眼前的敌人吧。');return}if(!bossDefeated&&seedQuest.complete&&witchQuest.complete&&hero.lv>=2&&Math.random()<.35){spawnBoss();return}if(Math.random()<.72)spawn();else{if(seedQuest.active&&!seedQuest.complete&&seedQuest.seeds<3){seedQuest.seeds++;log('✨ 你从发光苔藓中找到了萤光种子！');updateQuest();if(seedQuest.seeds===3)log('三枚种子已集齐，回去找艾琳领取奖励。');}else if(witchQuest.active&&!witchQuest.complete&&witchQuest.herbs<2){witchQuest.herbs++;log('🌙 你采到了一株月光草！');updateWitchQuest();if(witchQuest.herbs===2)log('月光草已经集齐，回去找莉薇娅吧。')}else{log('你发现了发光的苔藓，生命恢复 5 点。');hero.hp=Math.min(hero.max,hero.hp+5);stats()}}};
 $('attack').onclick=()=>strike(hero.power,'普通攻击');$('skill').onclick=()=>strike(hero.job==='剑士'?hero.power+12:hero.job==='游侠'?hero.power+9:hero.power+15,hero.job==='剑士'?'✦ 旋风斩':hero.job==='游侠'?'✦ 穿心箭':'✦ 星火术');
 $('potion').onclick=()=>{if(!potions){log('药水已经用完了。');return}if(hero.hp===hero.max){log('生命值已经满了。');return}potions--;hero.hp=Math.min(hero.max,hero.hp+35);log('使用生命药水，恢复 35 点生命。');stats()};
 const musicTracks={
-oath:{tempo:112,melody:[76,0,79,81,83,0,81,79,76,0,74,76,79,0,76,74,72,0,76,79,81,0,79,76,74,0,72,74,76,0,74,72],bass:[48,48,53,53,55,55,50,50],chords:[[60,64,67],[65,69,72],[67,71,74],[62,65,69]]},
-fire:{tempo:148,melody:[81,81,84,88,86,84,81,0,79,79,83,86,84,83,79,0,77,81,84,89,88,84,81,0,83,86,89,91,89,86,83,0],bass:[41,41,48,48,43,43,50,50],chords:[[53,57,60],[60,64,67],[55,59,62],[62,65,69]]}
+oath:{tempo:112,steps:32,melody:[76,0,79,81,83,0,81,79,76,0,74,76,79,0,76,74,72,0,76,79,81,0,79,76,74,0,72,74,76,0,74,72],bass:[48,48,53,53,55,55,50,50],chords:[[60,64,67],[65,69,72],[67,71,74],[62,65,69]]},
+fire:{tempo:148,steps:32,melody:[81,81,84,88,86,84,81,0,79,79,83,86,84,83,79,0,77,81,84,89,88,84,81,0,83,86,89,91,89,86,83,0],bass:[41,41,48,48,43,43,50,50],chords:[[53,57,60],[60,64,67],[55,59,62],[62,65,69]]},
+epic:{kind:'epic',tempo:132,steps:256,melody:[74,0,77,79,81,0,79,77,74,0,72,74,77,0,74,72,70,0,74,77,82,0,81,79,77,0,76,77,81,0,79,77,74,77,81,84,86,84,81,79,77,79,82,86,89,86,84,82,81,84,86,89,91,89,86,84,82,84,89,93,91,89,86,81],bass:[38,38,34,34,29,29,36,36],chords:[[50,53,57,60],[46,50,53,58],[41,45,48,53],[48,52,55,60]]}
 };
 const midiHz=n=>440*Math.pow(2,(n-69)/12);
 function ensureMusic(){
@@ -99,6 +101,22 @@ function drum(kind,t){
 }
 function scheduleMusicStep(step,t,track){
  const eighth=60/track.tempo/2,beat=step/2,bar=Math.floor(step/8),within=step%8;
+ if(track.kind==='epic'){
+  const section=bar<4?'intro':bar<8?'build':bar<16?'climax':bar<20?'bridge':bar<28?'final':'outro';
+  const chord=track.chords[bar%4],root=track.bass[(bar%4)*2];
+  if(within===0){chord.forEach(n=>{chordTone(midiHz(n),t,60/track.tempo*3.8,section==='final'?.018:.013);chordTone(midiHz(n+12),t,60/track.tempo*3.6,.004)});if(section!=='intro'&&section!=='outro'){chord.forEach(n=>tone(midiHz(n+12),t,60/track.tempo*3.5,'triangle',.008,1500))}}
+  if(within%2===0){tone(midiHz(root-12),t,eighth*1.85,'triangle',section==='final'?.13:.10,500);tone(midiHz(root-24),t,eighth*1.7,'sine',.045,180)}
+  if(section==='build'||section==='climax'||section==='final'){
+   if(within===0||within===4)drum('kick',t);if(within===2||within===6)drum('snare',t);
+   if(within===0&&bar%2===0)noiseHit(t,.85,section==='final'?.075:.045,4800);
+   if(within===0)tone(midiHz(38),t,.55,'sine',section==='final'?.18:.12,180);
+  } else if(section==='bridge'&&within===0&&bar%2===0){tone(midiHz(41),t,.55,'sine',.10,180)}
+  if(section==='build'||section==='climax'||section==='final'){
+   const n=track.melody[(bar%8)*8+within];if(n){const v=section==='build'?.035:section==='final'?.075:.06;tone(midiHz(section==='build'?n-12:n),t,eighth*.94,'sawtooth',v,section==='final'?4200:3200);tone(midiHz(n+12),t,eighth*.82,'triangle',v*.24,5000);if(section==='final'&&within%2===0){tone(midiHz(n-12),t,eighth*.9,'sawtooth',.035,1800);tone(midiHz(n+7),t,eighth*.75,'triangle',.018,2200)}}
+  } else if(section==='bridge') {const line=[81,79,77,74,72,74,77,79][within];tone(midiHz(line),t,eighth*1.6,'triangle',.025,1800)}
+  if((section==='climax'||section==='final')&&within===0&&bar%4===0){chord.slice(0,3).forEach(n=>{tone(midiHz(n+12),t,beat*1.8,'sawtooth',section==='final'?.045:.03,2600);tone(midiHz(n+19),t,beat*1.6,'triangle',.014,3000)})}
+  return;
+ }
  const note=track.melody[step%track.melody.length];
  if(note) {tone(midiHz(note),t,eighth*.92,'sawtooth',.075,3200);tone(midiHz(note+12),t,eighth*.75,'triangle',.025,4200)}
  if(within%2===0){const bass=track.bass[beat%track.bass.length];tone(midiHz(bass-12),t,eighth*1.85,'triangle',.12,700)}
@@ -109,9 +127,9 @@ function scheduleMusicStep(step,t,track){
 function startMusic(){
  if(!ensureMusic())return;
  musicContext.resume();musicNextTime=musicContext.currentTime+.08;musicStep=0;
- const track=musicTracks[$('musicTrack').value];
+ const track=musicTracks[musicOverride||$('musicTrack').value];
  musicMaster.gain.cancelScheduledValues(musicContext.currentTime);musicMaster.gain.setTargetAtTime(.62,musicContext.currentTime,.12);
- musicTimer=setInterval(()=>{const current=musicTracks[$('musicTrack').value],stepDur=60/current.tempo/2;while(musicNextTime<musicContext.currentTime+.22){scheduleMusicStep(musicStep,musicNextTime,current);musicNextTime+=stepDur;musicStep=(musicStep+1)%32}},80);
+ musicTimer=setInterval(()=>{const current=musicTracks[musicOverride||$('musicTrack').value],stepDur=60/current.tempo/2;while(musicNextTime<musicContext.currentTime+.22){scheduleMusicStep(musicStep,musicNextTime,current);musicNextTime+=stepDur;musicStep=(musicStep+1)%(current.steps||32)}},80);
 }
 function stopMusic(){
  if(musicTimer){clearInterval(musicTimer);musicTimer=null}
