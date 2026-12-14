@@ -19,7 +19,14 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
 .controls{display:grid;grid-template-columns:repeat(3,58px);gap:6px;justify-content:center;margin:12px auto}
 .controls button{height:48px;padding:0;font-size:20px;touch-action:none}.controls button:nth-child(1){grid-column:2}.controls button:nth-child(2){grid-column:1;grid-row:2}.controls button:nth-child(3){grid-column:2;grid-row:2}.controls button:nth-child(4){grid-column:3;grid-row:2}
 @media(min-width:700px){.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}.layout .panel{margin:0}}
-.cinematic{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at center,#25372deF 0%,#080e10f5 75%);display:flex;align-items:center;justify-content:center;padding:26px;text-align:center;opacity:0;transition:opacity .8s ease;pointer-events:none}.cinematic.show{opacity:1;pointer-events:auto}.cinematic-card{max-width:620px;border:1px solid #b99b61;border-radius:18px;padding:28px 22px;background:#101a19eF;box-shadow:0 0 55px #c29a4b33}.cinematic-kicker{color:#e8c77b;letter-spacing:4px;font-size:12px}.cinematic-title{font-size:clamp(26px,7vw,42px);color:#f0d69a;margin:16px 0}.cinematic-line{font-size:16px;line-height:1.9;color:#e6e4d7;min-height:86px}.cinematic-skip{margin-top:18px;font-size:12px;color:#aeb9ad}</style></head><body><div id="app">
+.cinematic{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at center,#25372deF 0%,#080e10f5 75%);display:flex;align-items:center;justify-content:center;padding:26px;text-align:center;opacity:0;transition:opacity .8s ease;pointer-events:none}.cinematic.show{opacity:1;pointer-events:auto}.cinematic-card{max-width:620px;border:1px solid #b99b61;border-radius:18px;padding:28px 22px;background:#101a19eF;box-shadow:0 0 55px #c29a4b33}.cinematic-kicker{color:#e8c77b;letter-spacing:4px;font-size:12px}.cinematic-title{font-size:clamp(26px,7vw,42px);color:#f0d69a;margin:16px 0}.cinematic-line{font-size:16px;line-height:1.9;color:#e6e4d7;min-height:86px}.cinematic-skip{margin-top:18px;font-size:12px;color:#aeb9ad}
+@keyframes impactShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes impactGlow{0%{filter:brightness(1)}35%{filter:brightness(1.65) saturate(1.3)}100%{filter:brightness(1)}}
+#world.hit-player{animation:impactShake .24s ease,impactGlow .3s ease}
+#world.hit-enemy{animation:impactShake .18s ease,impactGlow .35s ease}
+#enemy{transition:color .15s ease}
+#enemy.critical{color:#ffe39a;text-shadow:0 0 12px #e8a84a}
+</style></head><body><div id="app">
 <header class="top"><div class="brand">✦ 雾隐森林 <span class="muted">/ 遗失的星火</span></div><div class="row"><select id="musicTrack" aria-label="选择背景音乐"><option value="oath">迷雾中的誓言</option><option value="fire">星火反击</option><option value="epic">星火反击·史诗交响</option></select><button id="sound">♫ 音乐：关闭</button></div></header>
 <section id="start" class="panel"><div style="font-size:54px">🌲 ✨ 🌲</div><h1>雾隐森林</h1><p class="muted">古老的森林正在苏醒。星火熄灭之后，你听见了远方的呼唤。</p>
 <h2>创建冒险者</h2><label>名字 <input id="heroName" maxlength="12" value="旅人" style="padding:9px;background:#20332e;color:white;border:1px solid #789486;border-radius:8px;width:130px"></label>
@@ -42,11 +49,16 @@ const c=ctx;c.clearRect(0,0,640,400);c.imageSmoothingEnabled=false;
 const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
 r(0,0,640,400,'#79a85b');
 for(let y=0;y<400;y+=16)for(let x=0;x<640;x+=16){let n=(x*7+y*13)%19;if(n<4)r(x+4,y+5,3,2,'#b0ca78');else if(n<8)r(x+10,y+11,2,3,'#5e8b4d')}
+// 林间地表细节：苔藓、碎石、蕨叶与柔和的光斑
+for(let i=0;i<24;i++){const x=(i*113+37)%625,y=(i*71+29)%390;if(y<170||y>245){r(x,y,8,3,'#668d50');r(x+2,y-3,3,4,'#83a85b')}}
+for(let i=0;i<18;i++){const x=(i*137+19)%630,y=(i*89+61)%390;r(x,y,5,2,'#b7a477');r(x+1,y-1,2,1,'#dfca96')}
+for(let i=0;i<14;i++){const x=(i*149+53)%630,y=(i*47+83)%390;r(x,y,2,2,'#f8e9a0');r(x+3,y-2,1,1,'#fff7d0')}
+
 r(0,181,640,59,'#c3a16a');r(0,181,640,7,'#dfc58b');r(258,0,70,400,'#c3a16a');r(258,0,7,400,'#dfc58b');
 for(let i=0;i<30;i++){let x=(i*83)%630,y=190+(i%4)*10;r(x,y,5,3,'#987b53')}
 r(0,0,48,400,'#398eb0');r(5,0,4,400,'#83d5d9');for(let y=12;y<390;y+=38)r(13,y,18,3,'#a0e1dc');
 r(0,158,74,13,'#96734b');for(let x=3;x<72;x+=12)r(x,158,3,13,'#d2b47b');
-function tree(x,y){r(x+11,y+24,12,19,'#80553a');r(x+2,y+8,31,24,'#356c3e');r(x+7,y,25,25,'#4d8747');r(x+10,y+4,8,5,'#85b65b');r(x+23,y+14,6,4,'#91bd61')}
+function tree(x,y){r(x+7,y+38,22,4,'#456b3d');r(x+11,y+24,12,19,'#80553a');r(x+2,y+8,31,24,'#285b39');r(x+7,y,25,25,'#3f7945');r(x+10,y+4,8,5,'#85b65b');r(x+23,y+14,6,4,'#91bd61');r(x+1,y+17,7,9,'#347044');r(x+27,y+20,7,8,'#2d663d')}
 for(let y=0;y<400;y+=72){tree(72,y);tree(550,y+14)}for(let x=145;x<500;x+=76){tree(x,0);tree(x+20,330)}
 for(let i=0;i<38;i++){let x=(i*97+31)%630,y=(i*53+17)%390;if(x>90&&x<535&&y>65&&y<330)r(x,y,3,3,i%3===0?'#f6d77b':i%3===1?'#f4d9e4':'#fff0a8')}
 r(105,45,12,76,'#92947a');r(165,45,12,76,'#92947a');r(105,42,72,12,'#b0aa8b');r(116,33,12,10,'#b0aa8b');r(153,33,12,10,'#b0aa8b');r(128,74,26,5,'#61785b');r(133,68,16,17,'#8be0df');
@@ -67,9 +79,10 @@ const px=hero?.x||300,py=hero?.y||210,step=hero?((hero.steps||0)%2):0;
 const coat=hero?.job==='魔法师'?'#655a9a':hero?.job==='游侠'?'#477c65':hero?.gender==='男'?'#426c8c':'#8b587d';
 r(px-7,py-22,14,6,'#49352f');r(px-9,py-18,18,9,hero?.gender==='男'?'#694b37':'#a16c55');r(px-7,py-12,14,9,'#efc49a');r(px-8,py-3,16,11,coat);r(px-10,py-1,4,8,'#d8c39a');r(px+6,py-1,4,8,'#d8c39a');
 r(px-6+(step?2:0),py+7,5,8,'#584536');r(px+2-(step?2:0),py+7,5,8,'#584536');
-if(hero?.job==='剑士'){r(px+9,py-12,3,17,'#d9d2bd');r(px+10,py-17,2,6,'#e9e3cf');r(px+7,py-1,7,2,'#bd9a5b')}
-else if(hero?.job==='游侠'){r(px+8,py-13,3,20,'#9c7548');r(px+7,py-17,5,5,'#d8c49a')}
-else{r(px+10,py-12,3,18,'#8a6b49');r(px+8,py-18,7,7,'#a7e6ec');r(px+10,py-20,3,3,'#fff3b0')}
+const weaponSide=hero?.facing==='left'?-1:1;
+if(hero?.job==='剑士'){r(px+weaponSide*9-1,py-12,3,17,'#d9d2bd');r(px+weaponSide*10-1,py-17,2,6,'#e9e3cf');r(px+weaponSide*7-1,py-1,7,2,'#bd9a5b')}
+else if(hero?.job==='游侠'){r(px+weaponSide*8-1,py-13,3,20,'#9c7548');r(px+weaponSide*7-1,py-17,5,5,'#d8c49a')}
+else{r(px+weaponSide*10-1,py-12,3,18,'#8a6b49');r(px+weaponSide*8-1,py-18,7,7,'#a7e6ec');r(px+weaponSide*10-1,py-20,3,3,'#fff3b0')}
 c.fillStyle='#fff4d8';c.font='12px sans-serif';c.textAlign='center';c.fillText(hero?.name||'',px,py+25);c.textAlign='start';
 }
 let saveTimer=null;function scheduleSave(){if(!hero)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveGame(true),450)}
@@ -81,8 +94,9 @@ function stats(){$('who').textContent=hero.name+' · '+hero.gender;$('classLine'
 function spawn(){if(enemy)return;enemy={name:['苔藓史莱姆','迷途狼','枯枝妖'][Math.floor(Math.random()*3)],hp:28+hero.lv*7,max:28+hero.lv*7,atk:7+hero.lv*2,boss:false};$('enemy').textContent=enemy.name+' · 生命 '+enemy.hp+'/'+enemy.max;$('attack').disabled=$('skill').disabled=false;log('⚠️ 一只'+enemy.name+'挡住了去路！');draw()}
 function startBossSequence(){if(bossAwakening||bossDefeated||enemy)return;bossAwakening=true;const overlay=$('cinematic');const title=$('cinematicTitle');const line=$('cinematicLine');const scenes=[['寂静降临','鸟鸣忽然消失。风停了，连脚下的草叶也不再摇动。'],['枯萎的森林','树枝在你眼前失去颜色，古老符文从泥土深处一枚枚亮起。'],['伙伴的呼唤','艾琳：这股气息……不可能！它曾经是森林的守护者！'],['被遗忘的真相','莉薇娅：它不是生来邪恶的。很久以前，它为了保护森林而沉睡……有人污染了它的心核。'],['远古苏醒','地面轰然震颤。遗迹深处，一双被暗红藤蔓缠绕的眼睛缓缓睁开。']];let i=0;overlay.classList.add('show');$('place').textContent='古老遗迹 · 封印正在崩裂';function next(){title.textContent=scenes[i][0];line.textContent=scenes[i][1];log('「'+scenes[i][0]+'」'+scenes[i][1]);i++;if(i<scenes.length){setTimeout(next,3200)}else{setTimeout(()=>{overlay.classList.remove('show');setTimeout(()=>{bossAwakening=false;spawnBoss()},850)},2600)}}next()}
 function spawnBoss(){if(enemy||bossDefeated)return;const hp=160+hero.lv*20;enemy={name:'腐化古树守卫',hp,max:hp,atk:11+hero.lv*2,boss:true};$('enemy').textContent='👑 '+enemy.name+' · 生命 '+enemy.hp+'/'+enemy.max;$('attack').disabled=$('skill').disabled=false;log('🌑 大地震颤，腐化古树守卫从遗迹深处苏醒！');log('远古的战歌响起——最终试炼开始！');if(audioOn){musicOverride='epic';stopMusic();startMusic()}draw()}
-function hurt(n){hero.hp=Math.max(0,hero.hp-n);if(hero.hp===0){log('你被击倒了，在森林入口醒来，生命恢复一半。');hero.hp=Math.ceil(hero.max/2);enemy=null;$('enemy').textContent='敌人已经离开。';$('attack').disabled=$('skill').disabled=true}stats()}
-function strike(power,label){if(!enemy)return;let d=power+Math.floor(Math.random()*7);enemy.hp=Math.max(0,enemy.hp-d);log(label+'造成 '+d+' 点伤害！');if(enemy.hp===0){const wasBoss=!!enemy.boss;log('击败了'+enemy.name+'！获得经验 '+(wasBoss?100:10+hero.lv*3));hero.xp+=wasBoss?100:10+hero.lv*3;if(wasBoss){bossDefeated=true;log('✨ 腐化的古树核心恢复了光芒，森林的星火重新燃起！');musicOverride=null;if(audioOn){stopMusic();startMusic()}}enemy=null;$('enemy').textContent='战斗胜利！森林暂时恢复了宁静。';$('attack').disabled=$('skill').disabled=true;if(hero.xp>=hero.lv*20){hero.xp-=hero.lv*20;hero.lv++;hero.max+=12;hero.hp=hero.max;log('✨ 升级！现在是 Lv.'+hero.lv)}stats();draw();return}let retaliation=enemy.atk;log(enemy.name+'反击，造成 '+retaliation+' 点伤害。');hurt(retaliation);$('enemy').textContent=enemy.name+' · 生命 '+enemy.hp+'/'+enemy.max;draw()}
+function hurt(n){combatFeedback('player');hero.hp=Math.max(0,hero.hp-n);if(hero.hp===0){log('你被击倒了，在森林入口醒来，生命恢复一半。');hero.hp=Math.ceil(hero.max/2);enemy=null;$('enemy').textContent='敌人已经离开。';$('attack').disabled=$('skill').disabled=true}stats()}
+function combatFeedback(kind){const world=$('world'),target=$('enemy');world.classList.remove('hit-player','hit-enemy');target.classList.remove('critical');void world.offsetWidth;world.classList.add(kind==='player'?'hit-player':'hit-enemy');if(kind==='critical')target.classList.add('critical');setTimeout(()=>{world.classList.remove('hit-player','hit-enemy');target.classList.remove('critical')},420)}
+function strike(power,label){if(!enemy)return;const critical=Math.random()<.16;let d=power+Math.floor(Math.random()*7);if(critical)d=Math.round(d*1.65);enemy.hp=Math.max(0,enemy.hp-d);combatFeedback(critical?'critical':'enemy');log((critical?'✦ 暴击！':'')+label+'造成 '+d+' 点伤害！');if(enemy.hp===0){const wasBoss=!!enemy.boss;log('击败了'+enemy.name+'！获得经验 '+(wasBoss?100:10+hero.lv*3));hero.xp+=wasBoss?100:10+hero.lv*3;if(wasBoss){bossDefeated=true;log('✨ 腐化的古树核心恢复了光芒，森林的星火重新燃起！');musicOverride=null;if(audioOn){stopMusic();startMusic()}}enemy=null;$('enemy').textContent='战斗胜利！森林暂时恢复了宁静。';$('attack').disabled=$('skill').disabled=true;if(hero.xp>=hero.lv*20){hero.xp-=hero.lv*20;hero.lv++;hero.max+=12;hero.hp=hero.max;log('✨ 升级！现在是 Lv.'+hero.lv)}stats();draw();return}let retaliation=enemy.atk;log(enemy.name+'反击，造成 '+retaliation+' 点伤害。');hurt(retaliation);$('enemy').textContent=enemy.name+' · 生命 '+enemy.hp+'/'+enemy.max;draw()}
 function blockedAt(x,y){
  const inside=(r)=>x>r[0]&&x<r[2]&&y>r[1]&&y<r[3];
  // 河岸、遗迹墙体、木屋和树干：保留道路与桥面通行空间
