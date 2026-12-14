@@ -406,6 +406,13 @@ r(486,136,17,12,'#67527e');r(483,140,5,8,'#51445f');r(501,140,5,8,'#51445f');
 r(488,146,6,8,'#493b5b');r(497,146,6,8,'#493b5b');
 r(491,139,3,3,'#e8ca79');r(494,139,3,3,'#f4e6a0');r(499,128,3,17,'#c7b7d8');r(500,124,2,4,'#e5d8f0');r(498,122,5,2,'#a7e6ec');
 r(492,130,2,2,'#49352f');r(498,130,2,2,'#49352f');r(494,134,4,1,'#b97978');
+/* NPC 服装与面部细节 */
+r(140,135,2,2,'#fff4df');r(151,135,2,2,'#fff4df');r(143,139,2,2,'#4a382f');r(149,139,2,2,'#4a382f');
+r(137,132,4,5,'#f2d9ae');r(151,132,4,5,'#f2d9ae');r(140,126,3,5,'#d8c28b');r(147,125,3,6,'#e4d3a0');
+r(137,144,3,9,'#76a985');r(151,144,3,9,'#76a985');r(141,149,7,2,'#e5f1c4');r(143,152,3,3,'#76563e');
+r(488,128,3,5,'#d8b3a2');r(499,128,3,5,'#d8b3a2');r(491,132,2,2,'#49352f');r(497,132,2,2,'#49352f');
+r(484,119,4,3,'#7d6790');r(502,119,4,3,'#7d6790');r(488,115,3,5,'#76618b');r(495,114,3,5,'#76618b');
+r(485,139,3,9,'#8c72a0');r(499,139,3,9,'#8c72a0');r(490,146,9,2,'#d2b17b');r(493,148,3,3,'#e8d49a');
 /* 微小的精灵萤火与魔女法杖星点 */
 r(128,132,2,2,'#fff0a0');r(159,145,2,2,'#e6f5bd');r(478,130,2,2,'#e8d9ff');r(507,119,2,2,'#f4df9b');
 function npcTag(label,x,y,color){c.font='11px sans-serif';const w=c.measureText(label).width+12;r(x-w/2,y-13,w,16,'#14231ddd');c.strokeStyle=color;c.strokeRect(x-w/2,y-13,w,16);c.fillStyle='#f5e9c7';c.textAlign='center';c.fillText(label,x,y-2);c.textAlign='start'}
@@ -445,6 +452,14 @@ if(hero?.gender==='女'){r(px-9,py-18,3,9,'#a16c55');r(px+6,py-18,3,9,'#a16c55')
 if(hero?.job==='游侠'){r(px-10,py-7,4,8,'#315c49');r(px+7,py-7,4,8,'#315c49');r(px+5,py-3,5,5,'#b8a16c')}
 else if(hero?.job==='魔法师'){r(px-10,py-8,4,10,'#514579');r(px+7,py-8,4,10,'#514579');r(px-2,py-4,4,4,'#b9e7ed')}
 else{r(px-10,py-7,4,8,'#9b7950');r(px+7,py-7,4,8,'#9b7950');r(px-2,py-4,4,3,'#c7a66a')}
+/* 冒险者面部、衣领、腰包和职业装饰 */
+r(px-7,py-20,5,3,hero?.gender==='女'?'#bd8667':'#75513b');r(px+2,py-20,5,3,hero?.gender==='女'?'#bd8667':'#75513b');
+r(px-5,py-15,3,2,'#fff0d0');r(px+3,py-15,3,2,'#fff0d0');r(px-4,py-15,2,2,'#40352f');r(px+4,py-15,2,2,'#40352f');
+r(px-2,py-11,4,2,'#d99c83');r(px-5,py-4,10,2,hero?.job==='魔法师'?'#c7b5e8':hero?.job==='游侠'?'#b6d89b':'#d8c18a');
+r(px-8,py+1,3,4,'#d2b477');r(px+5,py+1,3,4,'#d2b477');r(px-5,py+10,3,2,'#92775a');r(px+3,py+10,3,2,'#92775a');
+if(hero?.job==='游侠'){r(px-11,py-6,3,11,'#345943');r(px+8,py-6,3,11,'#345943');r(px+9,py-2,4,5,'#a88955')}
+else if(hero?.job==='魔法师'){r(px-10,py-7,3,11,'#473c73');r(px+8,py-7,3,11,'#473c73');r(px-2,py-7,4,3,'#d6c7ed')}
+else{r(px-10,py-7,3,10,'#a78655');r(px+8,py-7,3,10,'#a78655');r(px-2,py-3,4,2,'#e4ca8b')}
 const facing=hero?.facing||'down',weaponSide=facing==='left'?-1:1,vertical=facing==='up'||facing==='down',wy=facing==='up'?-1:1;
 if(craftedWeapon){
  if(hero?.job==='剑士'){
@@ -475,17 +490,23 @@ if(craftedWeapon){
  c.fillStyle='#fff4d8';c.font='12px sans-serif';c.textAlign='center';c.fillText(hero?.name||'',px,py+25);c.textAlign='start';
 const face=hero?.facing||'down';if(face==='up'){r(px-3,py-10,2,2,'#49352f');r(px+2,py-10,2,2,'#49352f')}else if(face==='down'){r(px-3,py-8,2,2,'#49352f');r(px+2,py-8,2,2,'#49352f')}else{r(px+(face==='left'?-5:3),py-9,2,2,'#49352f')}
 const phase=Math.floor(daySteps/90)%4,night=phase>=2,cycleNames=['清晨','白昼','黄昏','深夜'];c.fillStyle=night?'rgba(13,19,38,.48)':phase===2?'rgba(72,39,43,.20)':'rgba(255,226,157,.07)';c.fillRect(0,0,640,400);if(night){r(535,28,28,28,'#d8d5b5');r(542,24,28,28,'#79a85b');for(let i=0;i<18;i++){const sx=(i*79+31)%630,sy=(i*47+19)%170;r(sx,sy,2,2,'#e4e0b8')}}if(phantomEventStep&&daySteps-phantomEventStep<5){c.globalAlpha=.5;r(86,174,9,29,'#1a2520');r(82,164,17,14,'#1a2520');c.globalAlpha=1}c.fillStyle='#fff1c9';c.font='12px sans-serif';c.fillText(cycleNames[phase],12,18);const now=performance.now();damageFloats=damageFloats.filter(f=>now-f.start<850);damageFloats.forEach(f=>{const age=(now-f.start)/850;c.globalAlpha=1-age;c.fillStyle=f.critical?'#ffe28a':'#fff0dc';c.font=f.critical?'bold 19px sans-serif':'bold 15px sans-serif';c.textAlign='center';c.shadowColor='#1b1712';c.shadowBlur=5;c.fillText(f.value,f.x,f.y-age*34);c.shadowBlur=0;c.globalAlpha=1});c.textAlign='start';
-// 天气覆盖层：雨滴和浓雾只影响画面，不遮挡操作
-const weatherPhase=Math.floor(daySteps/120)%3;
-if(weatherPhase===1){
- c.globalAlpha=.34;c.fillStyle='#597b91';c.fillRect(0,0,640,400);c.globalAlpha=.75;
- for(let i=0;i<42;i++){const x=(i*83+Math.floor(Date.now()/35))%640,y=(i*47+Math.floor(Date.now()/19))%400;c.strokeStyle='#c5dce0';c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.lineTo(x-4,y+10);c.stroke()}
- c.globalAlpha=1;
-}else if(weatherPhase===2){
- c.fillStyle='rgba(190,207,194,.22)';c.fillRect(0,0,640,400);
- for(let i=0;i<5;i++){const y=(i*83+Math.floor(Date.now()/95))%410;c.fillStyle='rgba(218,230,216,.12)';c.fillRect(0,y,640,34)}
+// 天气系统：细雨、暴雨雷电、浓雾，并加入雨滴落地涟漪
+const weatherPhase=Math.floor(daySteps/120)%4,weatherNow=Date.now();
+if(weatherPhase===1||weatherPhase===2){
+ const storm=weatherPhase===2,wind=storm?13:5,dropCount=storm?150:88,flow=weatherNow*(storm?.62:.34);
+ c.fillStyle=storm?'rgba(25,42,58,.30)':'rgba(65,92,112,.17)';c.fillRect(0,0,640,400);
+ for(let i=0;i<dropCount;i++){
+  const x=((i*71+flow*(storm?1.45:1))%690)-25,y=((i*53+flow*(storm?2.1:1.35))%450)-25;
+  c.strokeStyle=storm?'rgba(202,224,235,.72)':'rgba(210,231,237,.56)';c.lineWidth=storm?1.35:1;
+  c.beginPath();c.moveTo(x,y);c.lineTo(x-wind*(.55+(i%4)*.18),y+(storm?13:8));c.stroke();
+ }
+ for(let i=0;i<12;i++){const x=(i*97+23)%630,y=245+(i*37)%145,phase=(weatherNow/230+i*1.7)%1,rx=2+phase*6;c.strokeStyle=storm?'rgba(183,211,218,.42)':'rgba(205,226,215,.32)';c.lineWidth=1;c.beginPath();c.ellipse(x,y,rx,1+phase*.8,0,0,Math.PI*2);c.stroke()}
+ if(storm){const pulse=weatherNow%11000;if(pulse<150||(pulse>260&&pulse<340)){c.fillStyle=pulse<150?'rgba(210,225,235,.20)':'rgba(220,230,240,.09)';c.fillRect(0,0,640,400);c.strokeStyle='rgba(235,239,220,.85)';c.lineWidth=3;c.beginPath();c.moveTo(482,0);c.lineTo(466,46);c.lineTo(480,43);c.lineTo(458,91);c.stroke()}c.fillStyle='rgba(17,29,42,.12)';c.fillRect(0,0,640,400)}
+}else if(weatherPhase===3){
+ c.fillStyle='rgba(164,185,176,.27)';c.fillRect(0,0,640,400);
+ for(let i=0;i<9;i++){const y=(i*61+Math.floor(weatherNow/105))%430-15,x=(i*89+Math.sin(weatherNow/1700+i)*55)%700-30;const fog=c.createLinearGradient(x,y,x+230,y+18);fog.addColorStop(0,'rgba(218,229,214,0)');fog.addColorStop(.5,'rgba(218,229,214,.23)');fog.addColorStop(1,'rgba(218,229,214,0)');c.fillStyle=fog;c.fillRect(x,y,230,20)}
 }
-$('weatherStatus').textContent='天气：'+(['晴朗','细雨','浓雾'][weatherPhase]);
+$('weatherStatus').textContent='天气：'+(['晴朗','细雨','雷雨','浓雾'][weatherPhase]);
 if(shadowEventStep&&daySteps-shadowEventStep<8&&hero&&!enemy){
  const sx=Math.max(22,Math.min(618,hero.x+(hero.x<320?58:-58))),sy=hero.y-2;
  c.globalAlpha=.72;c.fillStyle='#17201d';c.fillRect(sx-6,sy-19,12,7);c.fillRect(sx-8,sy-12,16,15);
