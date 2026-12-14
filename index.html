@@ -425,6 +425,7 @@ gatherSpots.forEach(p=>{if(!p.taken){r(p.x-5,p.y-3,10,7,p.type==='seed'?'#b8f3d5
 /* NPC待机动画：轻微呼吸起伏，偶尔眨眼；对话打开时有更明显的说话动作 */
 const npcAnimTime=Date.now()/1000,npcDialogOpen=!$('npcDialog').classList.contains('hidden'),npcTalkingErin=npcDialogOpen&&activeNpcDialog==='erin',npcTalkingWitch=npcDialogOpen&&activeNpcDialog==='witch',npcBlinkErin=(npcAnimTime%4.7)<.16,npcBlinkWitch=((npcAnimTime+1.9)%5.3)<.16,npcBob=Math.sin(npcAnimTime*2.2)*1.15+((npcTalkingErin||npcTalkingWitch)?Math.sin(npcAnimTime*12)*.8:0);
 c.save();c.translate(0,npcBob);
+c.save();c.translate(145,140);c.scale(1.18,1.18);c.translate(-145,-140);
 /* 精灵艾琳：浅色长发、尖耳、叶纹斗篷与萤光饰物 */
 r(134,151,23,4,'#46613b');
 r(138,128,14,5,'#42664f');r(136,132,18,8,'#b8e7a7');r(138,130,14,4,'#d7efb4');
@@ -434,6 +435,8 @@ r(140,143,10,8,'#4e8066');r(137,145,5,7,'#b5e8c9');r(148,145,5,7,'#b5e8c9');
 r(140,151,4,5,'#70513e');r(147,151,4,5,'#70513e');
 r(133,138,5,3,'#d9f5bf');r(154,138,5,3,'#d9f5bf');r(144,143,3,3,'#f4e6a0');
 r(144,138,2,2,'#4b453c');r(149,138,2,2,'#4b453c');r(144,141,5,1,'#bd806e');
+c.restore();
+c.save();c.translate(492,137);c.scale(1.18,1.18);c.translate(-492,-137);
 /* 魔女莉薇娅：宽檐尖帽、深紫长袍、金色扣饰与法杖 */
 r(480,151,25,4,'#493c50');
 r(489,113,8,13,'#51445f');r(485,120,16,4,'#51445f');r(482,122,22,3,'#78618a');
@@ -442,6 +445,7 @@ r(486,136,17,12,'#67527e');r(483,140,5,8,'#51445f');r(501,140,5,8,'#51445f');
 r(488,146,6,8,'#493b5b');r(497,146,6,8,'#493b5b');
 r(491,139,3,3,'#e8ca79');r(494,139,3,3,'#f4e6a0');r(499,128,3,17,'#c7b7d8');r(500,124,2,4,'#e5d8f0');r(498,122,5,2,'#a7e6ec');
 r(492,130,2,2,'#49352f');r(498,130,2,2,'#49352f');r(494,134,4,1,'#b97978');
+c.restore();
 /* NPC 服装与面部细节 */
 r(140,135,2,2,'#fff4df');r(151,135,2,2,'#fff4df');r(143,139,2,2,'#4a382f');r(149,139,2,2,'#4a382f');
 r(137,132,4,5,'#f2d9ae');r(151,132,4,5,'#f2d9ae');r(140,126,3,5,'#d8c28b');r(147,125,3,6,'#e4d3a0');
@@ -449,6 +453,9 @@ r(137,144,3,9,'#76a985');r(151,144,3,9,'#76a985');r(141,149,7,2,'#e5f1c4');r(143
 r(488,128,3,5,'#d8b3a2');r(499,128,3,5,'#d8b3a2');r(491,132,2,2,'#49352f');r(497,132,2,2,'#49352f');
 r(484,119,4,3,'#7d6790');r(502,119,4,3,'#7d6790');r(488,115,3,5,'#76618b');r(495,114,3,5,'#76618b');
 r(485,139,3,9,'#8c72a0');r(499,139,3,9,'#8c72a0');r(490,146,9,2,'#d2b17b');r(493,148,3,3,'#e8d49a');
+/* 人物精细像素补绘：精灵叶片发饰、披肩缝线与魔女帽纹、袖口、宝石 */
+r(137,130,3,2,'#f0e5b8');r(153,130,3,2,'#e5f3c8');r(141,145,2,3,'#d9f2c6');r(150,146,2,3,'#d9f2c6');r(139,151,3,2,'#d9e9b5');r(150,151,3,2,'#d9e9b5');
+r(486,116,4,2,'#a58cba');r(499,116,4,2,'#a58cba');r(487,123,3,2,'#d5c0e7');r(499,123,3,2,'#d5c0e7');r(485,145,3,3,'#a18bb4');r(500,145,3,3,'#a18bb4');r(491,147,2,2,'#f2d995');r(497,147,2,2,'#f2d995');
 /* 微小的精灵萤火与魔女法杖星点 */
 r(128,132,2,2,'#fff0a0');r(159,145,2,2,'#e6f5bd');r(478,130,2,2,'#e8d9ff');r(507,119,2,2,'#f4df9b');
 if(npcBlinkErin){r(143,138,4,2,'#efc99e');r(148,138,4,2,'#efc99e')}
@@ -597,6 +604,7 @@ drawRoamingWildlife(c,r);const px=hero?.x||300,basePy=hero?.y||210,gait=hero?.mo
 const coat=hero?.job==='魔法师'?'#655a9a':hero?.job==='游侠'?'#477c65':hero?.gender==='男'?'#426c8c':'#8b587d';
 const walkPhase=(hero?.walkAnim||0)*Math.PI,jobBob=hero?.moving?(hero?.job==='剑士'?Math.abs(gait)*3.1:hero?.job==='游侠'?Math.abs(gait)*1.1:Math.abs(gait)*1.7+Math.sin(walkPhase*2)*.7):hero?.job==='魔法师'?Math.sin(Date.now()/430)*.65:0;
 const jobSway=hero?.moving?Math.sin(walkPhase*2)*(hero?.job==='魔法师'?2.4:hero?.job==='游侠'?1.1:.45):0,py=basePy-jobBob;
+c.save();c.translate(px,py);c.scale(1.18,1.18);c.translate(-px,-py);
 /* 角色像素层次：发型、脸部、外套、腰带、靴子与步行动作 */
 r(px-8,py-22,16,5,'#49352f');r(px-9,py-19,18,4,hero?.gender==='男'?'#694b37':'#a16c55');r(px-8,py-15,16,5,'#efc49a');r(px-7,py-12,14,7,'#efc49a');
 r(px-9,py-8,18,3,coat);r(px-8,py-5,16,11,coat);r(px-6,py-5,4,8,'#ffffff22');r(px+3,py-5,4,8,'#20202a33');
@@ -649,6 +657,11 @@ if(craftedWeapon){
  }
  c.fillStyle='#fff4d8';c.font='12px sans-serif';c.textAlign='center';c.fillText(hero?.name||'',px,py+25);c.textAlign='start';
 const face=hero?.facing||'down';if(face==='up'){r(px-3,py-10,2,2,'#49352f');r(px+2,py-10,2,2,'#49352f')}else if(face==='down'){r(px-3,py-8,2,2,'#49352f');r(px+2,py-8,2,2,'#49352f')}else{r(px+(face==='left'?-5:3),py-9,2,2,'#49352f')}
+/* 放大后的角色补充像素纹理：发束、衣领、护肩、腰包、鞋底与职业徽记 */
+r(px-7,py-24,4,2,hero?.job==='魔法师'?'#8e83ba':hero?.gender==='女'?'#c18b69':'#76543d');r(px+3,py-24,4,2,hero?.gender==='女'?'#c18b69':'#76543d');
+r(px-6,py-7,3,2,hero?.job==='魔法师'?'#b8a8db':hero?.job==='游侠'?'#83b58a':'#d4b77c');r(px+3,py-7,3,2,hero?.job==='魔法师'?'#b8a8db':hero?.job==='游侠'?'#83b58a':'#d4b77c');r(px-5,py-2,3,2,'#e6d6b2');r(px+2,py-2,3,2,'#e6d6b2');r(px-4,py+2,2,3,'#c29a62');r(px+3,py+2,2,3,'#c29a62');r(px-8,py+12,6,2,'#9c8260');r(px+2,py+12,6,2,'#9c8260');
+if(hero?.job==='剑士'){r(px-10,py-6,3,4,'#d5c59b');r(px+7,py-6,3,4,'#d5c59b');r(px-1,py-3,3,3,'#e8d6a5')}else if(hero?.job==='游侠'){r(px-8,py-4,3,5,'#9fc88c');r(px+5,py-4,3,5,'#9fc88c');r(px+2,py-1,3,3,'#d9c18a')}else{r(px-8,py-4,3,5,'#8b7db9');r(px+5,py-4,3,5,'#8b7db9');r(px-1,py-2,3,3,'#d9f5f0');r(px,py-1,1,1,'#fff7c5')}
+c.restore();
 const phase=Math.floor(daySteps/90)%4,night=phase>=2,cycleNames=['清晨','白昼','黄昏','深夜'];c.fillStyle=night?'rgba(13,19,38,.48)':phase===2?'rgba(72,39,43,.20)':'rgba(255,226,157,.07)';c.fillRect(0,0,640,400);if(night){r(535,28,28,28,'#d8d5b5');r(542,24,28,28,'#79a85b');for(let i=0;i<18;i++){const sx=(i*79+31)%630,sy=(i*47+19)%170;r(sx,sy,2,2,'#e4e0b8')}}if(phantomEventStep&&daySteps-phantomEventStep<5){c.globalAlpha=.5;r(86,174,9,29,'#1a2520');r(82,164,17,14,'#1a2520');c.globalAlpha=1}c.fillStyle='#fff1c9';c.font='12px sans-serif';c.fillText(cycleNames[phase],12,18);const now=performance.now();combatFx=combatFx.filter(f=>now-f.start<520);combatFx.forEach(f=>{const age=(now-f.start)/520,alpha=1-age;c.save();c.globalAlpha=alpha;c.translate(440,179);if(f.kind==='slash'){c.rotate(-.9+age*1.9);c.strokeStyle=f.critical?'#fff0a3':'#f8dfaa';c.lineWidth=f.critical?7:4;c.beginPath();c.arc(0,0,24+age*19,-1.15,1.1);c.stroke();c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();c.arc(0,0,28+age*16,-1.05,.95);c.stroke()}else if(f.kind==='arrow'){c.rotate(-.25+age*.5);c.strokeStyle=f.critical?'#fff0a3':'#e8d6a5';c.lineWidth=3;c.beginPath();c.moveTo(-52+age*80,-8);c.lineTo(-14+age*80,0);c.stroke();c.fillStyle='#fff4d0';c.beginPath();c.arc(-14+age*80,0,3,0,Math.PI*2);c.fill()}else{c.strokeStyle=f.critical?'#fff0a3':'#9de8ef';c.lineWidth=3;c.beginPath();c.arc(0,0,12+age*35,0,Math.PI*2);c.stroke();c.strokeStyle='#d9c4ff';c.beginPath();c.arc(0,0,19+age*27,0,Math.PI*2);c.stroke()}if(f.critical){c.fillStyle='#ffe69a';for(let n=0;n<7;n++){const a=n*6.28/7+f.seed,rad=20+age*30;c.fillRect(Math.cos(a)*rad,Math.sin(a)*rad,3,3)}}c.restore()});damageFloats=damageFloats.filter(f=>now-f.start<850);damageFloats.forEach(f=>{const age=(now-f.start)/850;c.globalAlpha=1-age;c.fillStyle=f.critical?'#ffe28a':'#fff0dc';c.font=f.critical?'bold 19px sans-serif':'bold 15px sans-serif';c.textAlign='center';c.shadowColor='#1b1712';c.shadowBlur=5;c.fillText(f.value,f.x,f.y-age*34);c.shadowBlur=0;c.globalAlpha=1});c.textAlign='start';
 // 天气系统：细雨、暴雨雷电、浓雾，并加入雨滴落地涟漪
 const weatherPhase=Math.floor(daySteps/120)%4,weatherNow=Date.now();
