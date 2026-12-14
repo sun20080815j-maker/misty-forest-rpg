@@ -190,6 +190,12 @@ input{accent-color:#d6b46b}label{display:block;margin:9px 0}.row{display:flex;ga
  #mobileJoystick .joy-knob{width:46%!important;height:46%!important;left:27%!important;top:27%!important}
  #world{image-rendering:pixelated;backface-visibility:hidden}
 }
+
+/* Responsive walking feedback */
+@media (orientation:landscape){
+ #mobileJoystick{touch-action:none!important}
+ #mobileJoystick .joy-knob{transition:transform 35ms linear;will-change:transform}
+}
 </style></head><body><div id="app">
 <header class="top"><div class="brand">✦ 雾隐森林 <span class="muted">/ 遗失的星火</span></div><div class="row"><select id="musicTrack" aria-label="选择背景音乐"><option value="oath">迷雾中的誓言</option><option value="fire">星火反击</option><option value="epic">星火反击·史诗交响</option></select><button id="sound">♫ 音乐：关闭</button></div></header>
 <section id="start" class="panel"><canvas id="titleScene" width="960" height="720" aria-label="像素风森林营地"></canvas><h1>雾隐森林</h1><p class="muted">古老的森林正在苏醒。星火熄灭之后，你听见了远方的呼唤。</p>
@@ -427,12 +433,12 @@ r(398,140,13,9,'#685b48');r(400,137,10,4,'#8c795b');r(403,135,4,3,'#a08c69');
 r(331,131,8,16,'#74634c');r(328,129,13,4,'#8f7a59');r(336,126,5,8,'#55493c');
 // 像素冒险者：职业装备与朝向会随移动改变
 function drawRoamingWildlife(c,r){if(insideSecretGrove||enemy)return;const phase=Math.floor(daySteps/90)%4;roamingWildlife.forEach((w,i)=>{if(w.name==='迷途狼'&&phase<2)return;if(w.name==='枯枝妖'&&phase===3)return;if(daySteps-w.lastEncounter<55)return;const p=wildlifePosition(w,i),dist=hero?Math.hypot(hero.x-p.x,hero.y-p.y):999,near=dist<76,bob=Math.floor(Date.now()/260+i)%2,cycle=(Date.now()/520+i*130)%1000,jump=cycle<240?Math.round(Math.sin(cycle/240*Math.PI)*7):0;r(p.x-10,p.y+9,20,3,'#26372b');if(w.name==='苔藓史莱姆'){r(p.x-8,p.y-5-jump,16,12+jump/2,'#477d55');r(p.x-5,p.y-9-jump,10,6,'#629a60');r(p.x-4,p.y-1-jump,2,2,'#172b24');r(p.x+3,p.y-1-jump,2,2,'#172b24');r(p.x-4,p.y+5-jump,8,2,'#355b43')}else if(w.name==='迷途狼'){const look=hero&&hero.x<p.x?-1:1;r(p.x-9,p.y-5-bob,18,9,'#51463b');r(p.x+look*4,p.y-10-bob,8,8,'#625344');r(p.x+look*8,p.y-8-bob,2,2,'#e6c98b');r(p.x-7,p.y+3-bob,4,7,'#382f29');r(p.x+4,p.y+3-bob,4,7,'#382f29')}else{if(!near){r(p.x-5,p.y-20,10,29,'#594a36');r(p.x-12,p.y-30,24,14,'#38513a');r(p.x-8,p.y-37,16,9,'#456244');r(p.x-2,p.y-42,4,8,'#594a36');r(p.x-13,p.y-18,7,4,'#594a36');r(p.x+6,p.y-22,7,4,'#594a36')}else{r(p.x-5,p.y-11-bob,10,17,'#6d5940');r(p.x-10,p.y-7-bob,7,4,'#766345');r(p.x+4,p.y-9-bob,8,4,'#766345');r(p.x-3,p.y-15-bob,3,6,'#9b8258');r(p.x+2,p.y-16-bob,3,7,'#9b8258');r(p.x-2,p.y-4-bob,2,2,'#d9c79b')}}if(near){r(p.x-12,p.y-22,24,2,'#d7c68c')}})}
-drawRoamingWildlife(c,r);const px=hero?.x||300,py=hero?.y||210,step=hero?((hero.steps||0)%2):0;
+drawRoamingWildlife(c,r);const px=hero?.x||300,basePy=hero?.y||210,step=hero?.moving?Math.floor(hero.walkAnim||0)%2:0,bob=hero?.moving?Math.round(Math.sin((hero.walkAnim||0)*Math.PI)*1.5):0,py=basePy+bob;
 const coat=hero?.job==='魔法师'?'#655a9a':hero?.job==='游侠'?'#477c65':hero?.gender==='男'?'#426c8c':'#8b587d';
 /* 角色像素层次：发型、脸部、外套、腰带、靴子与步行动作 */
 r(px-8,py-22,16,5,'#49352f');r(px-9,py-19,18,4,hero?.gender==='男'?'#694b37':'#a16c55');r(px-8,py-15,16,5,'#efc49a');r(px-7,py-12,14,7,'#efc49a');
 r(px-9,py-8,18,3,coat);r(px-8,py-5,16,11,coat);r(px-6,py-5,4,8,'#ffffff22');r(px+3,py-5,4,8,'#20202a33');
-r(px-10,py-3,4,8,coat);r(px+6,py-3,4,8,coat);r(px-11,py+1,4,4,'#d8c39a');r(px+7,py+1,4,4,'#d8c39a');
+const armSwing=hero?.moving?(step?2:-2):0;r(px-10,py-3+armSwing,4,8,coat);r(px+6,py-3-armSwing,4,8,coat);r(px-11,py+1+armSwing,4,4,'#d8c39a');r(px+7,py+1-armSwing,4,4,'#d8c39a');
 r(px-5,py+4,10,3,'#b58b54');r(px-2,py+4,4,3,'#e4c47b');
 r(px-6+(step?2:0),py+7,5,7,'#584536');r(px+2-(step?2:0),py+7,5,7,'#584536');r(px-7+(step?2:0),py+13,6,3,'#382f2b');r(px+1-(step?2:0),py+13,6,3,'#382f2b');
 if(hero?.gender==='女'){r(px-9,py-18,3,9,'#a16c55');r(px+6,py-18,3,9,'#a16c55');r(px-8,py-22,5,3,'#c18b69')}else{r(px-8,py-21,7,3,'#694b37')}
@@ -498,7 +504,7 @@ function startMotherBattle(){if(!insideSecretGrove||!antlerStagDefeated||slumber
 function startStagBattle(){if(!insideSecretGrove||!watcherDefeated||antlerStagDefeated||enemy||Math.hypot(hero.x-190,hero.y-245)>68)return;enemy={name:'空角鹿',hp:108+hero.lv*14,max:108+hero.lv*14,atk:13+hero.lv*2,boss:false,elite:false,stag:true,turns:0};skillCooldown=0;guardCharges=0;markedTarget=false;log('你终于追上了那道鹿影。它的角像枯树根一样向天空生长，鹿首上没有眼睛。');log('空角鹿没有奔跑，却在一瞬间出现在你身后。战斗开始！');updateEnemyDisplay();updateCombatButtons();draw()}
 function updateSanity(step){sanityStepCounter+=step;if(sanityStepCounter>=6){sanityStepCounter=0;sanity=Math.max(0,sanity-1)}else if(sanityStepCounter<=-12){sanityStepCounter=0;sanity=Math.min(100,sanity+1)}if(sanity<70&&sanity>=69)log('你开始觉得树影的方向不太对劲。');if(sanity<40&&sanity>=39)log('耳边传来熟悉的呼唤，但你知道同伴并不在这里。');if(sanity<20&&sanity>=19)log('你的视线边缘不断出现不属于这片森林的东西。');stats()}
 function addDamageFloat(value,critical,x,y){damageFloats.push({value,critical,x,y,start:performance.now()});if(damageFloats.length>8)damageFloats.shift()}
-function startAmbience(){if(ambienceTimer)clearInterval(ambienceTimer);ambienceTimer=setInterval(()=>{if(hero&&!$('game').classList.contains('hidden'))draw()},180)}
+function startAmbience(){if(ambienceTimer)clearInterval(ambienceTimer);ambienceTimer=setInterval(()=>{if(hero&&!$('game').classList.contains('hidden'))draw()},50)}
 let saveTimer=null;function scheduleSave(){if(!hero)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveGame(true),450)}
 function refreshContinueButton(){try{const raw=localStorage.getItem('mistyForestSave');const data=raw?JSON.parse(raw):null;if(data&&data.version===1&&data.hero)$('continueGame').classList.remove('hidden');else $('continueGame').classList.add('hidden')}catch(e){$('continueGame').classList.add('hidden')}}
 function saveGame(silent=false){if(!hero){if(!silent)log('请先创建冒险者。');return}try{const data={version:1,hero,potions,seedQuest,witchBlessing,witchQuest,bossDefeated,gatherSpots,shards,weaponLevel,armorLevel,slimeGel,wolfFang,ancientTwig,craftedWeapon,monsterKills,chestOpened,weaponRarity,secretGroveFound,secretRelicTaken,impostorDefeated,hollowMask,watcherDefeated,gazeEye,antlerStagDefeated,antlerShard,sanity,sanityStepCounter,slumberMotherDefeated,daySteps,phantomEventStep,campDiscovered,campLootTaken,shadowEventStep};localStorage.setItem('mistyForestSave',JSON.stringify(data));refreshContinueButton();drawTitleScene();if(!silent)log('进度已保存在这台设备上。')}catch(e){if(!silent)log('保存失败：浏览器可能限制了本地存储。')}}
@@ -528,7 +534,48 @@ function blockedAt(x,y){
  for(let xx=145;xx<500;xx+=76){trees.push([xx+8,20,xx+38,52],[xx+28,350,xx+58,382])}
  return trees.some(inside);
 }
-function move(dx,dy){if(!hero)return;const nx=insideSecretGrove?Math.max(125,Math.min(515,hero.x+dx)):Math.max(30,Math.min(610,hero.x+dx)),ny=insideSecretGrove?Math.max(92,Math.min(345,hero.y+dy)):Math.max(40,Math.min(370,hero.y+dy));if(insideSecretGrove||!blockedAt(nx,ny)){hero.x=nx;hero.y=ny;hero.steps=(hero.steps||0)+1;daySteps++;if(!insideSecretGrove&&daySteps%43===0&&Math.random()<.2){shadowEventStep=daySteps;log('你身旁传来第二组脚步声。你停下时，它也停下了。');}updateWildlifeAI(dx,dy);tryRoamingEncounter();if(!enemy&&!insideSecretGrove&&daySteps%37===0&&Math.random()<.42){phantomEventStep=daySteps;log('你看见远处有个人影站在路边。眨眼后，那里只剩一棵树。')}hero.facing=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');updateSanity(insideSecretGrove?1:-1);scheduleSave()}else{log('前方有障碍，换个方向走走吧。')}draw()}
+let moveStepDistance=0,footstepDistance=0,lastBlockedLog=0,footAudioContext=null,footNoiseBuffer=null,footstepSide=0;
+function initFootstepAudio(){
+ try{
+  if(!footAudioContext){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;footAudioContext=new AC();footNoiseBuffer=footAudioContext.createBuffer(1,Math.floor(footAudioContext.sampleRate*.16),footAudioContext.sampleRate);const data=footNoiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length*.45);}
+  if(footAudioContext.state==='suspended')footAudioContext.resume();
+ }catch(_){}
+}
+function playFootstep(){
+ if(!footAudioContext||footAudioContext.state!=='running')return;
+ const t=footAudioContext.currentTime,side=footstepSide++%2;
+ try{
+  const src=footAudioContext.createBufferSource(),filter=footAudioContext.createBiquadFilter(),gain=footAudioContext.createGain();
+  src.buffer=footNoiseBuffer;filter.type='lowpass';filter.frequency.setValueAtTime(side?820:1050,t);filter.frequency.exponentialRampToValueAtTime(280,t+.105);
+  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.052,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+.13);
+  src.connect(filter);filter.connect(gain);gain.connect(footAudioContext.destination);src.start(t);src.stop(t+.14);
+  const thud=footAudioContext.createOscillator(),tg=footAudioContext.createGain();thud.type='sine';thud.frequency.setValueAtTime(side?78:92,t);thud.frequency.exponentialRampToValueAtTime(43,t+.09);tg.gain.setValueAtTime(.0001,t);tg.gain.exponentialRampToValueAtTime(.07,t+.008);tg.gain.exponentialRampToValueAtTime(.0001,t+.105);thud.connect(tg);tg.connect(footAudioContext.destination);thud.start(t);thud.stop(t+.11);
+ }catch(_){}
+}
+function advanceWorldStep(){
+ if(!hero)return;
+ hero.steps=(hero.steps||0)+1;daySteps++;
+ if(!insideSecretGrove&&daySteps%43===0&&Math.random()<.2){shadowEventStep=daySteps;log('你身旁传来第二组脚步声。你停下时，它也停下了。');}
+ updateSanity(insideSecretGrove?1:-1);
+ if(!enemy&&!insideSecretGrove&&daySteps%37===0&&Math.random()<.42){phantomEventStep=daySteps;log('你看见远处有个人影站在路边。眨眼后，那里只剩一棵树。')}
+}
+function move(dx,dy){
+ if(!hero)return;
+ const distance=Math.hypot(dx,dy);if(distance<.001)return;
+ const nx=insideSecretGrove?Math.max(125,Math.min(515,hero.x+dx)):Math.max(30,Math.min(610,hero.x+dx));
+ const ny=insideSecretGrove?Math.max(92,Math.min(345,hero.y+dy)):Math.max(40,Math.min(370,hero.y+dy));
+ if(!insideSecretGrove&&blockedAt(nx,ny)){
+  if(Date.now()-lastBlockedLog>1200){lastBlockedLog=Date.now();log('前方有障碍，换个方向走走吧。')}
+  return;
+ }
+ hero.x=nx;hero.y=ny;hero.moving=true;hero.walkAnim=(hero.walkAnim||0)+distance*.105;
+ moveStepDistance+=distance;footstepDistance+=distance;
+ while(moveStepDistance>=12){moveStepDistance-=12;advanceWorldStep()}
+ while(footstepDistance>=28){footstepDistance-=28;playFootstep()}
+ updateWildlifeAI(dx,dy);tryRoamingEncounter();scheduleSave();
+ hero.facing=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+ draw();
+}
 function nearNpc(x,y){return Math.hypot(hero.x-x,hero.y-y)<72}
 function updateNearbyHint(){
  const hint=$('nearbyHint');if(!hint)return;
@@ -572,13 +619,13 @@ $('campfire').onclick=()=>{
  scheduleSave();draw();updateNearbyHint();
 };
 $('begin').onclick=()=>{slimeGel=0;wolfFang=0;ancientTwig=0;craftedWeapon=false;chestOpened=false;weaponRarity=0;secretGroveFound=false;secretRelicTaken=false;insideSecretGrove=false;impostorDefeated=false;hollowMask=0;watcherDefeated=false;gazeEye=0;antlerStagDefeated=false;antlerShard=0;sanity=100;sanityStepCounter=0;slumberMotherDefeated=false;daySteps=0;phantomEventStep=0;campDiscovered=false;campLootTaken=false;shadowEventStep=0;monsterKills={'苔藓史莱姆':0,'迷途狼':0,'枯枝妖':0,'腐化古树守卫':0,'伪人·艾琳':0,'窥视者':0,'空角鹿':0};shards=0;weaponLevel=0;armorLevel=0;hero={name:$('heroName').value.trim()||'旅人',gender:document.querySelector('[name=gender]:checked').value,job:$('job').value,hp:100,max:100,lv:1,xp:0,x:300,y:210};if(hero.job==='剑士')hero.power=13;else if(hero.job==='游侠')hero.power=11;else hero.power=10;hero.basePower=hero.power;hero.power=hero.basePower+weaponLevel*3;$('start').classList.add('hidden');$('game').classList.remove('hidden');stats();draw();startAmbience();log('欢迎你，'+hero.name+'。愿星火指引你的道路。')}
-let joystickVector={x:0,y:0},joystickTimer=null,joystickPointer=null,joystickTouchId=null;
+let joystickVector={x:0,y:0},joystickCurrent={x:0,y:0},joystickFrame=null,joystickLastTime=0,joystickPointer=null,joystickTouchId=null;
 const joystick=$('mobileJoystick'),joystickKnob=$('joystickKnob');
 function resetJoystick(){
  joystickVector={x:0,y:0};joystickPointer=null;joystickTouchId=null;
- if(joystickKnob)joystickKnob.style.transform='translate(0px,0px)';
+ if(joystickKnob)joystickKnob.style.transform='translate3d(0,0,0)';
  if(joystick)joystick.classList.remove('is-active');
- if(joystickTimer){clearInterval(joystickTimer);joystickTimer=null}
+ if(joystickFrame===null&&hero)hero.moving=false;
 }
 function updateJoystickPoint(clientX,clientY){
  if(!joystick||!joystickKnob)return;
@@ -590,21 +637,31 @@ function updateJoystickPoint(clientX,clientY){
  joystickKnob.style.transform='translate3d('+dx+'px,'+dy+'px,0)';
 }
 function startJoystickLoop(){
- if(joystickTimer)clearInterval(joystickTimer);
- joystickTimer=setInterval(()=>{
-  const strength=Math.hypot(joystickVector.x,joystickVector.y);
-  if(strength>.10&&hero&&!enemy)move(joystickVector.x*15,joystickVector.y*15);
- },78);
+ if(joystickFrame!==null)return;
+ joystickLastTime=0;
+ const tick=now=>{
+  const dt=joystickLastTime?Math.min(.04,(now-joystickLastTime)/1000):.016;joystickLastTime=now;
+  const blend=1-Math.exp(-dt/.075);
+  joystickCurrent.x+=(joystickVector.x-joystickCurrent.x)*blend;
+  joystickCurrent.y+=(joystickVector.y-joystickCurrent.y)*blend;
+  const strength=Math.hypot(joystickCurrent.x,joystickCurrent.y);
+  if(strength>.025&&hero&&!enemy){
+   const norm=Math.min(1,strength),speed=154;
+   move(joystickCurrent.x/Math.max(1,strength)*speed*norm*dt,joystickCurrent.y/Math.max(1,strength)*speed*norm*dt);
+  }else if(hero){hero.moving=false}
+  if(joystickTouchId!==null||joystickPointer!==null||strength>.018){joystickFrame=requestAnimationFrame(tick)}
+  else{joystickFrame=null;joystickLastTime=0;joystickCurrent={x:0,y:0};if(hero)hero.moving=false;draw()}
+ };
+ joystickFrame=requestAnimationFrame(tick);
 }
 if(joystick){
  joystick.style.touchAction='none';
  joystick.addEventListener('contextmenu',e=>e.preventDefault());
  joystick.addEventListener('dragstart',e=>e.preventDefault());
- // Android 触摸屏优先使用原生 Touch Events，避免浏览器手势与 Pointer Capture 抢占拖动。
  joystick.addEventListener('touchstart',e=>{
   if(joystickTouchId!==null)return;
   e.preventDefault();const t=e.changedTouches[0];joystickTouchId=t.identifier;
-  joystick.classList.add('is-active');updateJoystickPoint(t.clientX,t.clientY);startJoystickLoop();
+  initFootstepAudio();joystick.classList.add('is-active');updateJoystickPoint(t.clientX,t.clientY);startJoystickLoop();
  },{passive:false});
  window.addEventListener('touchmove',e=>{
   if(joystickTouchId===null)return;
@@ -612,10 +669,9 @@ if(joystick){
  },{passive:false});
  const endJoystickTouch=e=>{for(const t of e.changedTouches)if(t.identifier===joystickTouchId){resetJoystick();break}};
  window.addEventListener('touchend',endJoystickTouch);window.addEventListener('touchcancel',endJoystickTouch);
- // 鼠标/触控笔继续使用 Pointer Events。
  joystick.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'||joystickPointer!==null)return;
-  e.preventDefault();joystickPointer=e.pointerId;joystick.classList.add('is-active');
+  e.preventDefault();joystickPointer=e.pointerId;initFootstepAudio();joystick.classList.add('is-active');
   try{joystick.setPointerCapture(e.pointerId)}catch(_){}
   updateJoystickPoint(e.clientX,e.clientY);startJoystickLoop();
  },{passive:false});
@@ -624,6 +680,7 @@ if(joystick){
  window.addEventListener('pointercancel',e=>{if(e.pointerId===joystickPointer)resetJoystick()});
 }
 window.addEventListener('blur',resetJoystick);window.addEventListener('pagehide',resetJoystick);
+
 let moveHoldTimer=null;function stopHeldMove(){if(moveHoldTimer){clearInterval(moveHoldTimer);moveHoldTimer=null}}document.querySelectorAll('[data-move]').forEach(b=>{const v={up:[0,-18],down:[0,18],left:[-18,0],right:[18,0]}[b.dataset.move];b.addEventListener('pointerdown',e=>{e.preventDefault();stopHeldMove();move(...v);moveHoldTimer=setInterval(()=>move(...v),115)});b.addEventListener('contextmenu',e=>e.preventDefault())});document.addEventListener('pointerup',stopHeldMove);document.addEventListener('pointercancel',stopHeldMove);window.addEventListener('blur',stopHeldMove);window.addEventListener('pagehide',()=>{saveGame(true);if(ambienceTimer){clearInterval(ambienceTimer);ambienceTimer=null}});$('continueGame').onclick=loadGame;refreshContinueButton();
 function updateQuest(){scheduleSave();const status=$('questStatus');if(seedQuest.complete){status.textContent='已完成：萤光种子 ×3 · 奖励：经验与药水';$('questBar').style.width='100%';return}if(!seedQuest.active){status.textContent='尚未接取任务。与精灵艾琳交谈即可接取。';$('questBar').style.width='0%';return}status.textContent='收集萤光种子：'+seedQuest.seeds+'/3';$('questBar').style.width=(seedQuest.seeds/3*100)+'%';scheduleSave()}
 $('talk').onclick=()=>{if(!hero)return;if(!nearNpc(145,135)){log('艾琳似乎在遗迹旁等你。走近一些再和她交谈吧。');return}if(seedQuest.complete){log('艾琳：谢谢你，森林的微光重新亮起来了！');return}if(!seedQuest.active){seedQuest.active=true;log('艾琳：请帮我找回三枚萤光种子。它们藏在森林的发光苔藓附近。');log('已接取任务：萤光种子。');updateQuest()}else if(seedQuest.seeds>=3){seedQuest.complete=true;hero.xp+=25;potions++;log('艾琳：你做到了！这是给你的谢礼。获得 25 点经验和 1 瓶生命药水。');while(hero.xp>=hero.lv*20){hero.xp-=hero.lv*20;hero.lv++;hero.max+=12;hero.hp=hero.max;log('✨ 升级！现在是 Lv.'+hero.lv)}stats();updateQuest()}else{log('艾琳：还差 '+(3-seedQuest.seeds)+' 枚萤光种子，继续在发光苔藓附近找找吧。')} $('place').textContent='迷雾林地 · 精灵艾琳的指引'};
