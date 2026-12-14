@@ -67,6 +67,39 @@ function drawTitleScene(){
 }
 const ctx=$('world').getContext('2d');
 function log(s){$('log').innerHTML=s+'<br>'+ $('log').innerHTML}
+const roamingWildlife=[{name:'苔藓史莱姆',x:350,y:310,lastEncounter:-999},{name:'迷途狼',x:475,y:315,lastEncounter:-999},{name:'枯枝妖',x:510,y:170,lastEncounter:-999}];
+function wildlifePosition(w,i){const t=Date.now()/1000;return{x:w.x+Math.sin(t*.65+i*2.1)*18,y:w.y+Math.cos(t*.48+i*1.7)*10}}
+let lastEcologyEvent=-999;
+function updateWildlifeAI(dx,dy){
+ if(!hero)return;
+ const phase=Math.floor(daySteps/90)%4;
+ const wolf=roamingWildlife.find(w=>w.name==='迷途狼');
+ const slime=roamingWildlife.find(w=>w.name==='苔藓史莱姆');
+ let hunting=false;
+ if(wolf&&slime&&phase>=2&&daySteps-wolf.lastEncounter>=55&&daySteps-slime.lastEncounter>=55){
+  const wp=wildlifePosition(wolf,1),sp=wildlifePosition(slime,0),gap=Math.hypot(wp.x-sp.x,wp.y-sp.y);
+  if(gap<135){
+   hunting=true;
+   const vx=sp.x-wolf.x,vy=sp.y-wolf.y,len=Math.max(1,Math.hypot(vx,vy));
+   wolf.x+=vx/len*Math.min(5,gap*.045);wolf.y+=vy/len*Math.min(5,gap*.045);
+   const fleeX=slime.x-wolf.x,fleeY=slime.y-wolf.y,fl=Math.max(1,Math.hypot(fleeX,fleeY));
+   slime.x+=fleeX/fl*2.4;slime.y+=fleeY/fl*1.8;
+   if(gap<72&&daySteps-lastEcologyEvent>90){lastEcologyEvent=daySteps;log('灌木丛里传来急促的窸窣声：迷途狼正在追猎苔藓史莱姆……');}
+  }
+ }
+ roamingWildlife.forEach((w,i)=>{
+  const p=wildlifePosition(w,i),dist=Math.hypot(hero.x-p.x,hero.y-p.y);
+  if(w.name==='迷途狼'&&phase>=2&&!hunting&&dist<155){
+   const vx=hero.x-w.x,vy=hero.y-w.y,len=Math.max(1,Math.hypot(vx,vy));
+   w.x+=vx/len*Math.min(7,dist*.075);w.y+=vy/len*Math.min(7,dist*.075);
+  }else if(w.name==='苔藓史莱姆'&&daySteps%3===0&&!hunting){
+   w.x+=Math.sign(Math.sin(daySteps*.7+i))*3;w.y+=Math.sign(Math.cos(daySteps*.5+i))*2;
+  }
+ });
+}
+
+function tryRoamingEncounter(){if(!hero||insideSecretGrove||enemy)return;const phase=Math.floor(daySteps/90)%4;for(let i=0;i<roamingWildlife.length;i++){const w=roamingWildlife[i];if((w.name==='迷途狼'&&phase<2)||(w.name==='枯枝妖'&&phase===3)||daySteps-w.lastEncounter<55)continue;const p=wildlifePosition(w,i);if(Math.hypot(hero.x-p.x,hero.y-p.y)<25){w.lastEncounter=daySteps;const elite=Math.random()<.12,baseHp=28+hero.lv*7;enemy={name:w.name,hp:Math.round(baseHp*(elite?1.7:1)),max:Math.round(baseHp*(elite?1.7:1)),atk:Math.round((7+hero.lv*2)*(elite?1.4:1)),boss:false,elite,turns:0};skillCooldown=0;updateEnemyDisplay();updateCombatButtons();log(elite?'你惊动了一只精英'+w.name+'！它从藏身处猛扑出来！':'你靠得太近，'+w.name+'突然发动攻击！');return}}}
+
 function draw(){
 const c=ctx;c.clearRect(0,0,640,400);c.imageSmoothingEnabled=false;
 const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
@@ -155,39 +188,7 @@ r(352,143,5,4,'#c1a477');r(377,143,5,4,'#c1a477');r(364,140,4,3,'#e0a65c');
 r(398,140,13,9,'#685b48');r(400,137,10,4,'#8c795b');r(403,135,4,3,'#a08c69');
 r(331,131,8,16,'#74634c');r(328,129,13,4,'#8f7a59');r(336,126,5,8,'#55493c');
 // 像素冒险者：职业装备与朝向会随移动改变
-const roamingWildlife=[{name:'苔藓史莱姆',x:350,y:310,lastEncounter:-999},{name:'迷途狼',x:475,y:315,lastEncounter:-999},{name:'枯枝妖',x:510,y:170,lastEncounter:-999}];
-function wildlifePosition(w,i){const t=Date.now()/1000;return{x:w.x+Math.sin(t*.65+i*2.1)*18,y:w.y+Math.cos(t*.48+i*1.7)*10}}
-let lastEcologyEvent=-999;
-function updateWildlifeAI(dx,dy){
- if(!hero)return;
- const phase=Math.floor(daySteps/90)%4;
- const wolf=roamingWildlife.find(w=>w.name==='迷途狼');
- const slime=roamingWildlife.find(w=>w.name==='苔藓史莱姆');
- let hunting=false;
- if(wolf&&slime&&phase>=2&&daySteps-wolf.lastEncounter>=55&&daySteps-slime.lastEncounter>=55){
-  const wp=wildlifePosition(wolf,1),sp=wildlifePosition(slime,0),gap=Math.hypot(wp.x-sp.x,wp.y-sp.y);
-  if(gap<135){
-   hunting=true;
-   const vx=sp.x-wolf.x,vy=sp.y-wolf.y,len=Math.max(1,Math.hypot(vx,vy));
-   wolf.x+=vx/len*Math.min(5,gap*.045);wolf.y+=vy/len*Math.min(5,gap*.045);
-   const fleeX=slime.x-wolf.x,fleeY=slime.y-wolf.y,fl=Math.max(1,Math.hypot(fleeX,fleeY));
-   slime.x+=fleeX/fl*2.4;slime.y+=fleeY/fl*1.8;
-   if(gap<72&&daySteps-lastEcologyEvent>90){lastEcologyEvent=daySteps;log('灌木丛里传来急促的窸窣声：迷途狼正在追猎苔藓史莱姆……');}
-  }
- }
- roamingWildlife.forEach((w,i)=>{
-  const p=wildlifePosition(w,i),dist=Math.hypot(hero.x-p.x,hero.y-p.y);
-  if(w.name==='迷途狼'&&phase>=2&&!hunting&&dist<155){
-   const vx=hero.x-w.x,vy=hero.y-w.y,len=Math.max(1,Math.hypot(vx,vy));
-   w.x+=vx/len*Math.min(7,dist*.075);w.y+=vy/len*Math.min(7,dist*.075);
-  }else if(w.name==='苔藓史莱姆'&&daySteps%3===0&&!hunting){
-   w.x+=Math.sign(Math.sin(daySteps*.7+i))*3;w.y+=Math.sign(Math.cos(daySteps*.5+i))*2;
-  }
- });
-}
-
 function drawRoamingWildlife(c,r){if(insideSecretGrove||enemy)return;const phase=Math.floor(daySteps/90)%4;roamingWildlife.forEach((w,i)=>{if(w.name==='迷途狼'&&phase<2)return;if(w.name==='枯枝妖'&&phase===3)return;if(daySteps-w.lastEncounter<55)return;const p=wildlifePosition(w,i),dist=hero?Math.hypot(hero.x-p.x,hero.y-p.y):999,near=dist<76,bob=Math.floor(Date.now()/260+i)%2,cycle=(Date.now()/520+i*130)%1000,jump=cycle<240?Math.round(Math.sin(cycle/240*Math.PI)*7):0;r(p.x-10,p.y+9,20,3,'#26372b');if(w.name==='苔藓史莱姆'){r(p.x-8,p.y-5-jump,16,12+jump/2,'#477d55');r(p.x-5,p.y-9-jump,10,6,'#629a60');r(p.x-4,p.y-1-jump,2,2,'#172b24');r(p.x+3,p.y-1-jump,2,2,'#172b24');r(p.x-4,p.y+5-jump,8,2,'#355b43')}else if(w.name==='迷途狼'){const look=hero&&hero.x<p.x?-1:1;r(p.x-9,p.y-5-bob,18,9,'#51463b');r(p.x+look*4,p.y-10-bob,8,8,'#625344');r(p.x+look*8,p.y-8-bob,2,2,'#e6c98b');r(p.x-7,p.y+3-bob,4,7,'#382f29');r(p.x+4,p.y+3-bob,4,7,'#382f29')}else{if(!near){r(p.x-5,p.y-20,10,29,'#594a36');r(p.x-12,p.y-30,24,14,'#38513a');r(p.x-8,p.y-37,16,9,'#456244');r(p.x-2,p.y-42,4,8,'#594a36');r(p.x-13,p.y-18,7,4,'#594a36');r(p.x+6,p.y-22,7,4,'#594a36')}else{r(p.x-5,p.y-11-bob,10,17,'#6d5940');r(p.x-10,p.y-7-bob,7,4,'#766345');r(p.x+4,p.y-9-bob,8,4,'#766345');r(p.x-3,p.y-15-bob,3,6,'#9b8258');r(p.x+2,p.y-16-bob,3,7,'#9b8258');r(p.x-2,p.y-4-bob,2,2,'#d9c79b')}}if(near){r(p.x-12,p.y-22,24,2,'#d7c68c')}})}
-function tryRoamingEncounter(){if(!hero||insideSecretGrove||enemy)return;const phase=Math.floor(daySteps/90)%4;for(let i=0;i<roamingWildlife.length;i++){const w=roamingWildlife[i];if((w.name==='迷途狼'&&phase<2)||(w.name==='枯枝妖'&&phase===3)||daySteps-w.lastEncounter<55)continue;const p=wildlifePosition(w,i);if(Math.hypot(hero.x-p.x,hero.y-p.y)<25){w.lastEncounter=daySteps;const elite=Math.random()<.12,baseHp=28+hero.lv*7;enemy={name:w.name,hp:Math.round(baseHp*(elite?1.7:1)),max:Math.round(baseHp*(elite?1.7:1)),atk:Math.round((7+hero.lv*2)*(elite?1.4:1)),boss:false,elite,turns:0};skillCooldown=0;updateEnemyDisplay();updateCombatButtons();log(elite?'你惊动了一只精英'+w.name+'！它从藏身处猛扑出来！':'你靠得太近，'+w.name+'突然发动攻击！');return}}}
 drawRoamingWildlife(c,r);const px=hero?.x||300,py=hero?.y||210,step=hero?((hero.steps||0)%2):0;
 const coat=hero?.job==='魔法师'?'#655a9a':hero?.job==='游侠'?'#477c65':hero?.gender==='男'?'#426c8c':'#8b587d';
 /* 角色像素层次：发型、脸部、外套、腰带、靴子与步行动作 */
