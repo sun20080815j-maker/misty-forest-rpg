@@ -1273,7 +1273,16 @@ function stopMusic(){
 }
 $('sound').onclick=()=>{audioOn=!audioOn;if(audioOn)startMusic();else stopMusic();$('sound').textContent='♫ 音乐：'+(audioOn?'开启':'关闭');log(audioOn?'背景音乐已开启。':'音乐已关闭。')};
 $('musicTrack').onchange=()=>{if(audioOn){stopMusic();if(musicTimer)clearInterval(musicTimer);startMusic()}log('已选择曲目：《'+$('musicTrack').selectedOptions[0].textContent+'》。')};
-document.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')move(0,-12);if(e.key==='ArrowDown'||e.key==='s')move(0,12);if(e.key==='ArrowLeft'||e.key==='a')move(-12,0);if(e.key==='ArrowRight'||e.key==='d')move(12,0)});
+document.addEventListener('keydown',e=>{
+ const target=e.target;
+ if(target&&(target.matches('input,textarea,select')||target.isContentEditable))return;
+ const key=e.key.length===1?e.key.toLowerCase():e.key;
+ const directions={'ArrowUp':[0,-12],w:[0,-12],'ArrowDown':[0,12],s:[0,12],'ArrowLeft':[-12,0],a:[-12,0],'ArrowRight':[12,0],d:[12,0]};
+ const delta=directions[key];
+ if(!delta)return;
+ e.preventDefault();
+ if(hero&&!enemy&&!document.hidden)move(delta[0],delta[1]);
+});
 /* 独立渲染循环：不再依赖玩家移动才重绘，怪物动作以连续时间驱动 */
 let ambientRenderFrame=0,ambientLastDraw=0;
 function ambientRenderLoop(timestamp){
